@@ -204,12 +204,6 @@ def vdist(
             alpha[(sinAlpha > 1) | (abs(sinAlpha - 1) < 1e-16)] = pi / 2
 
         except (ArithmeticError, RuntimeWarning, TypeError, ValueError):
-            try:
-                with warnings.catch_warnings(record=True):
-                    warnings.simplefilter("error")
-                    sinAlpha = cos(U1) * cos(U2) * sin(lamb) / sin(sigma)
-            except (ArithmeticError, RuntimeWarning):
-                sinAlpha = 0.0
 
             if isnan(sinAlpha):
                 alpha = 0.0
@@ -242,11 +236,6 @@ def vdist(
             warninggiven = True
             lambdaold = pi
             lamb = pi
-
-        try:
-            notdone = (abs(lamb - lambdaold) > 1e-12).any()
-        except AttributeError:
-            notdone = abs(lamb - lambdaold) > 1e-12
 
     u2 = cos(alpha) ** 2 * (a**2 - b**2) / b**2
     A = 1 + u2 / 16384 * (4096 + u2 * (-768 + u2 * (320 - 175 * u2)))
