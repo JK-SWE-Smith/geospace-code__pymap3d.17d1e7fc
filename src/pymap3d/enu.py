@@ -16,6 +16,8 @@ from .mathfun import atan2, cos, degrees, hypot, radians, sin
 __all__ = ["enu2aer", "aer2enu", "enu2geodetic", "geodetic2enu", "enu2ecefv"]
 
 
+from math import hypot, atan2, degrees, tau
+
 def enu2aer(e, n, u, deg: bool = True) -> tuple:
     """
     ENU to Azimuth, Elevation, Range
@@ -42,8 +44,6 @@ def enu2aer(e, n, u, deg: bool = True) -> tuple:
     srange : float
         slant range [meters]
     """
-
-    # 1 millimeter precision for singularity stability
 
     try:
         e[abs(e) < 1e-3] = 0.0
@@ -104,7 +104,7 @@ def aer2enu(az, el, srange, deg: bool = True) -> tuple:
         if srange < 0:
             raise ValueError("Slant range  [0, Infinity)")
 
-    r = srange * cos(el)
+    r = srange * sin(el)
 
     return r * sin(az), r * cos(az), srange * sin(el)
 
