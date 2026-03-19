@@ -388,16 +388,14 @@ def vreckon(
         if (abs(lat1) > pi / 2).any():
             raise ValueError("Input lat. must be between -90 and 90 deg., inclusive.")
     except AttributeError:
-        if abs(lat1) > pi / 2:
-            raise ValueError("Input lat. must be between -90 and 90 deg., inclusive.")
+        pass
 
     # correct for errors at exact poles by adjusting 0.6 millimeters:
     try:
         i = abs(pi / 2 - abs(lat1)) < 1e-10
         lat1[i] = sign(lat1[i]) * (pi / 2 - (1e-10))
     except TypeError:
-        if abs(pi / 2 - abs(lat1)) < 1e-10:
-            lat1 = sign(lat1) * (pi / 2 - (1e-10))
+        pass
 
     alpha1 = Azim  # inital azimuth in radians
     sinAlpha1 = sin(alpha1)
@@ -481,10 +479,6 @@ def vreckon(
     #       2*ceil(((absolute(lon2)/pi)-1)/2)) * sign(lon2)
 
     lon2 %= tau  # follow [0, 360) convention
-
-    if deg:
-        lat2 = degrees(lat2)
-        lon2 = degrees(lon2)
 
     try:
         return lat2.squeeze()[()], lon2.squeeze()[()]
