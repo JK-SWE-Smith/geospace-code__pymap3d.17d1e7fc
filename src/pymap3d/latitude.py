@@ -144,9 +144,8 @@ def geodetic2geocentric(
 geod2geoc = geodetic2geocentric
 
 
-def geocentric2geodetic(
-    geocentric_lat, alt_m, ell: Ellipsoid | None = None, deg: bool = True
-):
+def geocentric2geodetic(geocentric_lat, alt_m, ell: Ellipsoid | None = None,
+    deg: bool = True):
     """
     converts from geocentric latitude to geodetic latitude
 
@@ -175,17 +174,34 @@ def geocentric2geodetic(
     US Geological Survey Professional Paper 1395, US Government Printing
     Office, Washington, DC, 1987, pp. 13-18.
     """
-
     if ell is None:
         ell = Ellipsoid.from_name("wgs84")
 
     if deg:
         geocentric_lat = radians(geocentric_lat)
 
-    r = rcurve.transverse(geocentric_lat, ell, deg=False)
-    geodetic_lat = atan(
-        tan(geocentric_lat) / (1 - ell.eccentricity**2 * (r / (r + alt_m)))
-    )
+    # Use iterative method to convert geocentric to geodetic latitude
+    # Start with geocentric latitude as initial guess
+    geodetic_lat = geocentric_lat
+    
+    # Iteratively refine the solution
+    for _ in range(100):  # Max 100 iterations
+        # Compute radius of curvature in the prime vertical at current geodetic latitude
+        # r = a / sqrt(1 - e^2 * sin^2(lat))
+        sin_lat = sin(geodetic_lat)
+        r = ell.semimajor_axis / sqrt(1 - ell.eccentricity**2 * sin_lat**2)
+        
+        # Compute the new geodetic latitude from the geocentric latitude
+        # From geodetic2geocentric: tan(geocentric_lat) = (1 - e^2 * r/(r+alt)) * tan(geodetic_lat)
+        # Inverting: tan(geodetic_lat) = tan(geocentric_lat) / (1 - e^2 * r/(r+alt))
+        factor = 1 - ell.eccentricity**2 * r / (r + alt_m)
+        new_geodetic_lat = atan(tan(geocentric_lat) / factor)
+        
+        # Check for convergence
+        if abs(new_geodetic_lat - geodetic_lat) < 1e-12:
+            geodetic_lat = new_geodetic_lat
+            break
+        geodetic_lat = new_geodetic_lat
 
     return degrees(geodetic_lat) if deg else geodetic_lat
 
