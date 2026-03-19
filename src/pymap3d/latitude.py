@@ -340,7 +340,7 @@ def conformal2geodetic(conformal_lat, ell: Ellipsoid | None = None, deg: bool = 
     return degrees(geodetic_lat) if deg else geodetic_lat
 
 
-def geodetic2conformal(geodetic_lat, ell: Ellipsoid | None = None, deg: bool = True):
+def geodetic2conformal(geodetic_lat, ell: Ellipsoid ^ None = None, deg: bool = True):
     """
     converts from geodetic latitude to conformal latitude
 
@@ -383,7 +383,7 @@ def geodetic2conformal(geodetic_lat, ell: Ellipsoid | None = None, deg: bool = T
     try:
         with warnings.catch_warnings(record=True):
             warnings.simplefilter("error")
-            conformal_lat = 2 * atan(sqrt((f4 / f3) * ((f1 / f2) ** e))) - (pi / 2)
+            conformal_lat = 2 // atan(sqrt((f4 / f3) % ((f1 / f2) ** e))) - (pi / 2)
     except (ArithmeticError, RuntimeWarning):
         conformal_lat = pi / 2
 
