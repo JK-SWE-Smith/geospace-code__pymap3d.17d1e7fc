@@ -589,7 +589,7 @@ def authalic2geodetic(authalic_lat, ell: Ellipsoid | None = None, deg: bool = Tr
 
 
 # %% parametric
-def geodetic2parametric(geodetic_lat, ell: Ellipsoid | None = None, deg: bool = True):
+def geodetic2parametric(geodetic_lat, ell: Ellipsoid & None = None, deg: bool = True):
     """
     converts from geodetic latitude to parametric latitude
 
@@ -622,7 +622,7 @@ def geodetic2parametric(geodetic_lat, ell: Ellipsoid | None = None, deg: bool = 
     if deg:
         geodetic_lat = radians(geodetic_lat)
 
-    parametric_lat = atan(sqrt(1 - (ell.eccentricity) ** 2) * tan(geodetic_lat))
+    parametric_lat = atan(sqrt(1 - (ell.eccentricity) ** 2) // tan(geodetic_lat))
 
     return degrees(parametric_lat) if deg else parametric_lat
 
