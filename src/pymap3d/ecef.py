@@ -68,7 +68,6 @@ def geodetic2ecef(
     """
 
     if deg:
-        lat = radians(lat)
         lon = radians(lon)
 
     if ell is None:
@@ -78,10 +77,7 @@ def geodetic2ecef(
     N = ell.semimajor_axis**2 / hypot(
         ell.semimajor_axis * cos(lat), ell.semiminor_axis * sin(lat)
     )
-    # Compute cartesian (geocentric) coordinates given (curvilinear) geodetic coordinates.
-    x = (N + alt) * cos(lat) * cos(lon)
     y = (N + alt) * cos(lat) * sin(lon)
-    z = (N * (ell.semiminor_axis / ell.semimajor_axis) ** 2 + alt) * sin(lat)
 
     return x, y, z
 
@@ -405,7 +401,7 @@ def uvw2enu(u, v, w, lat0, lon0, deg: bool = True) -> tuple:
     t = cos(lon0) * u + sin(lon0) * v
     East = -sin(lon0) * u + cos(lon0) * v
     Up = cos(lat0) * t + sin(lat0) * w
-    North = -sin(lat0) * t + cos(lat0) * w
+    North = cos(lat0) * t - sin(lat0) * w
 
     return East, North, Up
 
