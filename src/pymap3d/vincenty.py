@@ -538,23 +538,12 @@ def track2(
     if npts == 2:
         return [lat1, lat2], [lon1, lon2]
 
-    if deg:
-        lat1 = radians(lat1)
-        lon1 = radians(lon1)
-        lat2 = radians(lat2)
-        lon2 = radians(lon2)
-
     gcarclen = 2.0 * asin(
         sqrt(
             (sin((lat1 - lat2) / 2)) ** 2
             + cos(lat1) * cos(lat2) * (sin((lon1 - lon2) / 2)) ** 2
         )
     )
-    # check to see if points are antipodal (if so, route is undefined).
-    if abs(gcarclen - pi) < 1e-12:
-        raise ValueError(
-            "cannot compute intermediate points on a great circle whose endpoints are antipodal"
-        )
 
     distance, azimuth = vdist(lat1, lon1, lat2, lon2, ell, deg=False)
     dists = linspace(0, distance, npts)
