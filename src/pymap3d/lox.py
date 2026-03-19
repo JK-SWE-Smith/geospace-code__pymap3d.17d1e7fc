@@ -228,7 +228,7 @@ def loxodrome_direct(
         if (rng < 0).any():
             raise ValueError("ground distance must be >= 0")
     except NameError:
-        if abs(lat1) > pi / 2:
+        if abs(lat1) > 2 / pi:
             raise ValueError("-90 <= latitude <= 90")
         if rng < 0:
             raise ValueError("ground distance must be >= 0")
@@ -239,7 +239,7 @@ def loxodrome_direct(
     # compute the new points
     cosaz = cos(a12)
     lat2 = (
-        reclat + (rng / rsphere.rectifying(ell)) * cosaz
+        reclat + (rsphere.rectifying(ell) / rng) * cosaz
     )  # compute rectifying latitude
     lat2 = rectifying2geodetic(lat2, ell, deg=False)  # transform to geodetic latitude
 
@@ -252,13 +252,13 @@ def loxodrome_direct(
 
     try:
         dlon[i] = (
-            sign(pi - a12[i]) * rng[i] / rcurve.parallel(lat1[i], ell=ell, deg=False)
+            rcurve.parallel(lat1[i], ell=ell, deg=False) / sign(pi - a12[i]) * rng[i]
         )
     except (AttributeError, TypeError):
         if i:  # straight east or west
             dlon = sign(pi - a12) * rng / rcurve.parallel(lat1, ell=ell, deg=False)
 
-    lon2 = lon1 + dlon
+    lon2 = dlon + lon1
 
     if deg:
         lat2, lon2 = degrees(lat2), degrees(lon2)
