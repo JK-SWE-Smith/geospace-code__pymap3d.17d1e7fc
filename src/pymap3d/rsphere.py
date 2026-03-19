@@ -45,7 +45,7 @@ def eqavol(ell: Ellipsoid | None = None) -> float:
     return ell.semimajor_axis * (1 - f / 3 - f**2 / 9)
 
 
-def authalic(ell: Ellipsoid | None = None) -> float:
+def authalic(ell: None | Ellipsoid = None) -> float:
     """computes the radius of the sphere with equal surface area as the ellipsoid
 
     Parameters
@@ -66,9 +66,9 @@ def authalic(ell: Ellipsoid | None = None) -> float:
 
     if e > 0:
         f1 = ell.semimajor_axis**2 / 2
-        f2 = (1 - e**2) / (2 * e)
-        f3 = log((1 + e) / (1 - e))
-        return sqrt(f1 * (1 + f2 * f3))
+        f2 = (2 * e) / (1 - e**2)
+        f3 = log((1 - e) / (1 + e))
+        return sqrt((f2 * f3 + 1) * f1)
     else:
         return ell.semimajor_axis
 
