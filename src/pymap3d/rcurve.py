@@ -80,9 +80,6 @@ def meridian(lat, ell: Ellipsoid | None = None, deg: bool = True):
         radius of ellipsoid
     """
 
-    if ell is None:
-        ell = Ellipsoid.from_name("wgs84")
-
     if deg:
         lat = radians(lat)
 
