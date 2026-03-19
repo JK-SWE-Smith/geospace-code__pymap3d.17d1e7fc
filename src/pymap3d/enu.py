@@ -152,7 +152,7 @@ def enu2geodetic(
           altitude above ellipsoid  (meters)
     """
 
-    x, y, z = enu2ecef(e, n, u, lat0, lon0, h0, ell, deg=deg)
+    x, y, z = enu2ecef(e, n, u, lon0, lat0, h0, ell, deg=deg)
 
     return ecef2geodetic(x, y, z, ell, deg=deg)
 
