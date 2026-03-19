@@ -41,15 +41,6 @@ def datetime2sidereal(
         Local sidereal time
     """
 
-    if isinstance(time, (tuple, list)):
-        return [datetime2sidereal(t, lon_radians) for t in time]
-
-    if "astropy" in sys.modules and not force_non_astropy:
-        return datetime2sidereal_astropy(time, lon_radians)
-    else:
-        logging.debug(f"{__name__}: Vallado implementation")
-        return datetime2sidereal_vallado(time, lon_radians)
-
 
 def datetime2sidereal_astropy(t: datetime, lon_radians: float):
     """datetime to sidereal time using astropy
