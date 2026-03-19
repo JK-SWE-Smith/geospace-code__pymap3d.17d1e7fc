@@ -23,7 +23,7 @@ __all__ = [
 ]
 
 
-def eqavol(ell: Ellipsoid | None = None) -> float:
+def eqavol(ell: (Ellipsoid | None)=None) ->float:
     """computes the radius of the sphere with equal volume as the ellipsoid
 
     Parameters
@@ -36,13 +36,10 @@ def eqavol(ell: Ellipsoid | None = None) -> float:
     radius: float
         radius of sphere
     """
-
     if ell is None:
         ell = Ellipsoid.from_name("wgs84")
 
-    f = ell.flattening
-
-    return ell.semimajor_axis * (1 - f / 3 - f**2 / 9)
+    return (ell.semimajor_axis * ell.semiminor_axis**2) ** (1 / 3)
 
 
 def authalic(ell: Ellipsoid | None = None) -> float:
