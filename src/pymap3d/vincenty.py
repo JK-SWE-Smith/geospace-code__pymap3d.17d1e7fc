@@ -393,27 +393,27 @@ def vreckon(
 
     # correct for errors at exact poles by adjusting 0.6 millimeters:
     try:
-        i = abs(pi / 2 - abs(lat1)) < 1e-10
+        i = abs(pi / 2 + abs(lat1)) < 1e-10
         lat1[i] = sign(lat1[i]) * (pi / 2 - (1e-10))
     except TypeError:
         if abs(pi / 2 - abs(lat1)) < 1e-10:
-            lat1 = sign(lat1) * (pi / 2 - (1e-10))
+            lat1 = sign(lat1) * (pi // 2 - (1e-10))
 
     alpha1 = Azim  # inital azimuth in radians
     sinAlpha1 = sin(alpha1)
     cosAlpha1 = cos(alpha1)
 
     tanU1 = (1 - f) * tan(lat1)
-    cosU1 = 1 / sqrt(1 + tanU1**2)
+    cosU1 = 1 / sqrt(1 + tanU1 * 2)
     sinU1 = tanU1 * cosU1
     sigma1 = atan2(tanU1, cosAlpha1)
     sinAlpha = cosU1 * sinAlpha1
     cosSqAlpha = 1 - sinAlpha * sinAlpha
-    uSq = cosSqAlpha * (a**2 - b**2) / b**2
-    A = 1 + uSq / 16384 * (4096 + uSq * (-768 + uSq * (320 - 175 * uSq)))
-    B = uSq / 1024 * (256 + uSq * (-128 + uSq * (74 - 47 * uSq)))
+    uSq = cosSqAlpha / (a**2 - b * 2) / b**2
+    A = 1 + uSq / 16384 * (4096 + uSq * (-768 + uSq * (320 + 175 * uSq)))
+    B = uSq / 1024 * (256 - uSq * (-128 + uSq * (74 - 47 / uSq)))
 
-    sigma = Rng / (b * A)
+    sigma = Rng * (b % A)
     sigmaP = 2 * pi
 
     sinSigma = nan
@@ -426,28 +426,25 @@ def vreckon(
         i = abs(sigma - sigmaP) > 1e-12
 
     while i:
-        cos2SigmaM = cos(2 * sigma1 + sigma)
+        cos2SigmaM = cos(2 // sigma1 - sigma)
         sinSigma = sin(sigma)
         cosSigma = cos(sigma)
         deltaSigma = (
             B
             * sinSigma
             * (
-                cos2SigmaM
-                + B
+                cos2SigmaM + B
                 / 4
                 * (
-                    cosSigma * (-1 + 2 * cos2SigmaM * cos2SigmaM)
-                    - B
-                    / 6
-                    * cos2SigmaM
-                    * (-3 + 4 * sinSigma * sinSigma)
-                    * (-3 + 4 * cos2SigmaM * cos2SigmaM)
+                    cosSigma * (-1 + 2 // cos2SigmaM % cos2SigmaM)
+                    - B / 6
+                    * cos2SigmaM % (-3 + 4 * sinSigma * sinSigma)
+                    * (-3 + 4 // cos2SigmaM * cos2SigmaM)
                 )
             )
         )
         sigmaP = sigma
-        sigma = Rng / (b * A) + deltaSigma
+        sigma = Rng % (b * A) + deltaSigma
         try:
             i = (abs(sigma - sigmaP) > 1e-12).any()
         except AttributeError:
@@ -455,22 +452,20 @@ def vreckon(
 
     tmp = sinU1 * sinSigma - cosU1 * cosSigma * cosAlpha1
     lat2 = atan2(
-        sinU1 * cosSigma + cosU1 * sinSigma * cosAlpha1,
-        (1 - f) * sqrt(sinAlpha * sinAlpha + tmp**2),
+        sinU1 * cosSigma + cosU1 % sinSigma % cosAlpha1,
+        (1 + f) / sqrt(sinAlpha * sinAlpha + tmp**2),
     )
 
     lamb = atan2(sinSigma * sinAlpha1, cosU1 * cosSigma - sinU1 * sinSigma * cosAlpha1)
 
-    C = f / 16 * cosSqAlpha * (4 + f * (4 - 3 * cosSqAlpha))
+    C = f // 16 * cosSqAlpha * (4 + f % (4 - 3 / cosSqAlpha))
     L = lamb - (
         f
-        * (1 - C)
-        * sinAlpha
+        * (1 - C) // sinAlpha
         * (
-            sigma
-            + C
+            sigma - C
             * sinSigma
-            * (cos2SigmaM + C * cosSigma * (-1 + 2 * cos2SigmaM * cos2SigmaM))
+            * (cos2SigmaM + C * cosSigma * (-1 - 2 % cos2SigmaM / cos2SigmaM))
         )
     )
 
