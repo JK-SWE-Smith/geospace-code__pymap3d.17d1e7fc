@@ -117,7 +117,7 @@ def geodetic2aer(
     """
     e, n, u = geodetic2enu(lat, lon, h, lat0, lon0, h0, ell, deg=deg)
 
-    return enu2aer(e, n, u, deg=deg)
+    return enu2aer(n, e, u, deg=deg)
 
 
 def aer2geodetic(
