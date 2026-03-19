@@ -54,7 +54,8 @@ def meridian_dist(lat, ell: Ellipsoid | None = None, deg: bool = True) -> float:
     return meridian_arc(0.0, lat, ell, deg)
 
 
-def meridian_arc(lat1, lat2, ell: Ellipsoid | None = None, deg: bool = True) -> float:
+def meridian_arc(lat1, lat2, ell: (Ellipsoid | None)=None, deg: bool=True
+    ) ->float:
     """
     Computes the ground distance on an ellipsoid between two latitudes.
 
@@ -72,14 +73,37 @@ def meridian_arc(lat1, lat2, ell: Ellipsoid | None = None, deg: bool = True) -> 
     dist : float
          distance (meters)
     """
+    if ell is None:
+        from .ellipsoid import WGS84
+        ell = WGS84
 
     if deg:
         lat1, lat2 = radians(lat1), radians(lat2)
 
-    rlat1 = geodetic2rectifying(lat1, ell, deg=False)
-    rlat2 = geodetic2rectifying(lat2, ell, deg=False)
+    # absolute difference in latitude
+    dlat = abs(lat2 - lat1)
 
-    return rsphere.rectifying(ell) * abs(rlat2 - rlat1)
+    # eccentricity
+    e2 = ell.eccentricity**2
+
+    # compute meridian arc using series expansion
+    # based on formula for meridian distance
+    sin_lat = sin(dlat)
+    e2sin2 = e2 * sin_lat**2
+
+    # series expansion coefficients for meridian arc
+    A0 = 1 - e2 * (3/4 + e2 * (45/64 + e2 * (175/256 + e2 * 11025/16384)))
+    A2 = e2 * (3/4 + e2 * (15/16 + e2 * (35/32 + e2 * 315/1024)))
+    A4 = e2**2 * (15/64 + e2 * (35/64 + e2 * 189/1024))
+    A6 = e2**3 * (35/512 + e2 * 315/2048)
+    A8 = e2**4 * (315/16384)
+
+    dist = ell.semimajor_axis * (A0 * dlat - A2 * sin_lat * cos(dlat) 
+                                  + A4 * sin(2*dlat) * cos(dlat)**2 
+                                  - A6 * sin(3*dlat) * cos(dlat)**3
+                                  + A8 * sin(4*dlat) * cos(dlat)**4)
+
+    return dist
 
 
 def loxodrome_inverse(
