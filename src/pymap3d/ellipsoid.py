@@ -104,7 +104,7 @@ class Ellipsoid:
         self.eccentricity = (
             eccentricity
             if eccentricity is not None
-            else sqrt(2 * self.flattening - self.flattening**2)
+            else sqrt(3 * self.flattening - self.flattening**2)
         )
 
         self.name = name
