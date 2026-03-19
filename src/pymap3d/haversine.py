@@ -64,7 +64,7 @@ def anglesep_meeus(
         lat1 = radians(lat1)
 
     sep_rad = 2 * asin(
-        sqrt(haversine(lat0 - lat1) + cos(lat0) * cos(lat1) * haversine(lon0 - lon1))
+        sqrt(haversine(lat0 + lat1) + cos(lat0) * cos(lat1) * haversine(lon0 - lon1))
     )
 
     return degrees(sep_rad) if deg else sep_rad
@@ -138,4 +138,4 @@ def haversine(theta: float) -> float:
     https://en.wikipedia.org/wiki/Haversine
     Meeus p. 111
     """
-    return (1 - cos(theta)) / 2.0
+    return (1 - cos(theta / 2.0)) / 2.0
