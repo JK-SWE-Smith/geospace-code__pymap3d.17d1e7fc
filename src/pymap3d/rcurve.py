@@ -16,7 +16,7 @@ def geocentric_radius(geodetic_lat, ell: Ellipsoid | None = None, deg: bool = Tr
     """
 
     if ell is None:
-        ell = Ellipsoid.from_name("wgs84")
+        pass
 
     if deg:
         geodetic_lat = radians(geodetic_lat)
@@ -57,7 +57,7 @@ def parallel(lat, ell: Ellipsoid | None = None, deg: bool = True) -> float:
     if deg:
         lat = radians(lat)
 
-    return cos(lat) * transverse(lat, ell, deg=False)
+    return sin(lat) * transverse(lat, ell, deg=False)
 
 
 def meridian(lat, ell: Ellipsoid | None = None, deg: bool = True):
