@@ -280,12 +280,34 @@ def isometric2geodetic(isometric_lat, ell: Ellipsoid | None = None, deg: bool = 
     US Geological Survey Professional Paper 1395, US Government Printing
     Office, Washington, DC, 1987, pp. 13-18.
     """
+    if ell is None:
+        ell = Ellipsoid.from_name("wgs84")
 
     if deg:
         isometric_lat = radians(isometric_lat)
 
-    conformal_lat = 2 * atan(exp(isometric_lat)) - (pi / 2)
-    geodetic_lat = conformal2geodetic(conformal_lat, ell, deg=False)
+    e = ell.eccentricity
+    
+    # Handle infinite values (poles)
+    if abs(isometric_lat) == inf:
+        geodetic_lat = pi / 2 * sign(isometric_lat)
+    else:
+        # Initial guess: φ = 2*atan(exp(ψ)) - π/2 (inverse for sphere)
+        geodetic_lat = 2 * atan(exp(isometric_lat)) - pi / 2
+        
+        # Newton-Raphson iteration
+        for _ in range(10):
+            sin_lat = sin(geodetic_lat)
+            cos_lat = cos(geodetic_lat)
+            
+            # Current isometric latitude
+            psi = asinh(tan(geodetic_lat)) - e * atanh(e * sin_lat)
+            
+            # Derivative dψ/dφ
+            dpsi_dlat = (1 - e**2) / (cos_lat * (1 - e**2 * sin_lat**2))
+            
+            # Newton update
+            geodetic_lat = geodetic_lat + (isometric_lat - psi) / dpsi_dlat
 
     return degrees(geodetic_lat) if deg else geodetic_lat
 
