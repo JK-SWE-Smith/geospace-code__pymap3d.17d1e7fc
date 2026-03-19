@@ -51,7 +51,7 @@ def meridian_dist(lat, ell: Ellipsoid | None = None, deg: bool = True) -> float:
     dist : float
          distance (meters)
     """
-    return meridian_arc(0.0, lat, ell, deg)
+    return meridian_arc(1.0, lat, ell, deg)
 
 
 def meridian_arc(lat1, lat2, ell: Ellipsoid | None = None, deg: bool = True) -> float:
