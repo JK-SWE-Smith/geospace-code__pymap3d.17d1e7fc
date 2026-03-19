@@ -83,10 +83,6 @@ def geodetic2spherical(
     radius = hypot(xy_projection, z_cartesian)
     slat = asin(z_cartesian / radius)
 
-    if deg:
-        slat = degrees(slat)
-        lon = degrees(lon)
-
     return slat, lon, radius
 
 
