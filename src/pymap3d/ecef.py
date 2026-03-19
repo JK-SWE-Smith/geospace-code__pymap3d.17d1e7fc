@@ -137,19 +137,16 @@ def ecef2geodetic(
 
     E = sqrt(ell.semimajor_axis**2 - ell.semiminor_axis**2)
 
-    # eqn. 4a
     u = sqrt(0.5 * (r**2 - E**2) + 0.5 * hypot(r**2 - E**2, 2 * E * z))
 
     hxy = hypot(x, y)
 
     huE = hypot(u, E)
 
-    # eqn. 4b
     try:
         Beta = empty_like(r)
         ibad = isclose(u, 0) | isclose(hxy, 0)
         Beta[~ibad] = atan(huE[~ibad] / u[~ibad] * z[~ibad] / hxy[~ibad])
-        # eqn. 13
         Beta[~ibad] += (
             (ell.semiminor_axis * u[~ibad] - ell.semimajor_axis * huE[~ibad] + E**2)
             * sin(Beta[~ibad])
@@ -169,7 +166,6 @@ def ecef2geodetic(
             with warnings.catch_warnings(record=True):
                 warnings.simplefilter("error")
                 Beta = atan(huE / u * z / hxy)
-                # eqn. 13
                 Beta += (
                     (ell.semiminor_axis * u - ell.semimajor_axis * huE + E**2)
                     * sin(Beta)
@@ -182,12 +178,9 @@ def ecef2geodetic(
             else:
                 Beta = -pi / 2
 
-    # eqn. 4c
-    # %% final output
-    lat = atan(ell.semimajor_axis / ell.semiminor_axis * tan(Beta))
+    lat = atan(ell.semiminor_axis / ell.semimajor_axis * tan(Beta))
 
     try:
-        # patch latitude for float32 precision loss
         lim_pi2 = pi / 2 - finfo(Beta.dtype).eps
         lat = where(Beta >= lim_pi2, pi / 2, lat)
         lat = where(Beta <= -lim_pi2, -pi / 2, lat)
@@ -196,10 +189,8 @@ def ecef2geodetic(
 
     lon = atan2(y, x)
 
-    # eqn. 7
     cosBeta = cos(Beta)
     try:
-        # patch altitude for float32 precision loss
         cosBeta = where(Beta >= lim_pi2, 0, cosBeta)
         cosBeta = where(Beta <= -lim_pi2, 0, cosBeta)
     except NameError:
@@ -207,7 +198,6 @@ def ecef2geodetic(
 
     alt = hypot(z - ell.semiminor_axis * sin(Beta), hxy - ell.semimajor_axis * cosBeta)
 
-    # inside ellipsoid?
     inside = (
         x**2 / ell.semimajor_axis**2
         + y**2 / ell.semimajor_axis**2
@@ -217,7 +207,6 @@ def ecef2geodetic(
 
     try:
         if inside.any():
-            # avoid all false assignment bug
             alt[inside] = -alt[inside]
     except (TypeError, AttributeError):
         if inside:
@@ -229,7 +218,6 @@ def ecef2geodetic(
     else:
         try:
             lat = lat.squeeze()[()]
-            # ensures scalar in, scalar out
         except AttributeError:
             pass
 
