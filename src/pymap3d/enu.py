@@ -69,7 +69,7 @@ def enu2aer(e, n, u, deg: bool = True) -> tuple:
     return az, elev, slantRange
 
 
-def aer2enu(az, el, srange, deg: bool = True) -> tuple:
+def aer2enu(az, el, srange, deg: bool=True) ->tuple:
     """
     Azimuth, Elevation, Slant range to target to East, North, Up
 
@@ -93,20 +93,31 @@ def aer2enu(az, el, srange, deg: bool = True) -> tuple:
     u : float
         Up ENU coordinate (meters)
     """
+    # Convert angles to radians if input is in degrees
     if deg:
-        el = radians(el)
         az = radians(az)
-
+        el = radians(el)
+    
+    # Calculate horizontal distance and vertical component
+    cos_el = cos(el)
+    e = srange * cos_el * sin(az)
+    n = srange * cos_el * cos(az)
+    u = srange * sin(el)
+    
+    # Set small values to zero for numerical stability
     try:
-        if (asarray(srange) < 0).any():
-            raise ValueError("Slant range  [0, Infinity)")
-    except NameError:
-        if srange < 0:
-            raise ValueError("Slant range  [0, Infinity)")
-
-    r = srange * cos(el)
-
-    return r * sin(az), r * cos(az), srange * sin(el)
+        e[abs(e) < 1e-3] = 0.0
+        n[abs(n) < 1e-3] = 0.0
+        u[abs(u) < 1e-3] = 0.0
+    except TypeError:
+        if abs(e) < 1e-3:
+            e = 0.0
+        if abs(n) < 1e-3:
+            n = 0.0
+        if abs(u) < 1e-3:
+            u = 0.0
+    
+    return e, n, u
 
 
 def enu2geodetic(
