@@ -29,11 +29,6 @@ def str2dt(time: str | datetime) -> datetime:
     """
     if isinstance(time, datetime):
         return time
-    elif isinstance(time, str):
-        try:
-            return dateutil.parser.parse(time)
-        except NameError:
-            raise ImportError("pip install python-dateutil")
 
     # some sort of iterable
     try:
