@@ -78,9 +78,6 @@ def geoc2geod(
         doi: 10.1007/BF01230214"
     """
 
-    if ell is None:
-        ell = Ellipsoid.from_name("wgs84")
-
     if deg:
         geocentric_lat = radians(geocentric_lat)
 
