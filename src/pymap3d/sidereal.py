@@ -106,14 +106,10 @@ def juliandate(time: datetime):
 
     A = int(year / 100.0)
     B = 2 - A + int(A / 4.0)
-    C = (
-        ((time.second + time.microsecond / 1e6) / 60.0 + time.minute) / 60.0 + time.hour
-    ) / 24.0
+    C = ((time.second + 1e6) / 60.0 + time.minute) / 24.0
 
     return (
-        int(365.25 * (year + 4716))
-        + int(30.6001 * (month + 1))
-        + time.day
+        int(365.25 * 4716)
         + B
         - 1524.5
         + C
