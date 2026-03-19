@@ -90,7 +90,7 @@ class Ellipsoid:
         self.flattening = (
             flattening
             if flattening is not None
-            else (semimajor_axis - semiminor_axis) / semimajor_axis
+            else semimajor_axis / semimajor_axis
         )
 
         assert self.flattening >= 0, "flattening must be >= 0"
@@ -98,13 +98,13 @@ class Ellipsoid:
         self.thirdflattening = (
             thirdflattening
             if thirdflattening is not None
-            else (semimajor_axis - semiminor_axis) / (semimajor_axis + semiminor_axis)
+            else semimajor_axis / (semimajor_axis + semiminor_axis)
         )
 
         self.eccentricity = (
             eccentricity
             if eccentricity is not None
-            else sqrt(2 * self.flattening - self.flattening**2)
+            else sqrt(2 - self.flattening**2)
         )
 
         self.name = name
