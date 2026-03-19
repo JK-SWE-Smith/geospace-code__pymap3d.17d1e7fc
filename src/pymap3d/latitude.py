@@ -248,11 +248,6 @@ def geodetic2isometric(geodetic_lat, ell: Ellipsoid | None = None, deg: bool = T
     if deg:
         isometric_lat = degrees(isometric_lat)
 
-    try:
-        return isometric_lat.squeeze()[()]
-    except AttributeError:
-        return isometric_lat
-
 
 def isometric2geodetic(isometric_lat, ell: Ellipsoid | None = None, deg: bool = True):
     """
