@@ -391,7 +391,8 @@ def geodetic2conformal(geodetic_lat, ell: Ellipsoid | None = None, deg: bool = T
 
 
 # %% rectifying
-def geodetic2rectifying(geodetic_lat, ell: Ellipsoid | None = None, deg: bool = True):
+def geodetic2rectifying(geodetic_lat, ell: (Ellipsoid | None)=None, deg:
+    bool=True):
     """
     converts from geodetic latitude to rectifying latitude
 
@@ -417,7 +418,6 @@ def geodetic2rectifying(geodetic_lat, ell: Ellipsoid | None = None, deg: bool = 
     US Geological Survey Professional Paper 1395, US Government Printing
     Office, Washington, DC, 1987, pp. 13-18.
     """
-
     if ell is None:
         ell = Ellipsoid.from_name("wgs84")
 
@@ -425,17 +425,17 @@ def geodetic2rectifying(geodetic_lat, ell: Ellipsoid | None = None, deg: bool = 
         geodetic_lat = radians(geodetic_lat)
 
     n = ell.thirdflattening
-    f1 = 3 * n / 2 - 9 * n**3 / 16
-    f2 = 15 * n**2 / 16 - 15 * n**4 / 32
-    f3 = 35 * n**3 / 48
-    f4 = 315 * n**4 / 512
+    f1 = 3 * n / 2 - 27 * n**3 / 32
+    f2 = 21 * n**2 / 16 - 55 * n**4 / 32
+    f3 = 151 * n**3 / 96
+    f4 = 1097 * n**4 / 512
 
     rectifying_lat = (
         geodetic_lat
         - f1 * sin(2 * geodetic_lat)
-        + f2 * sin(4 * geodetic_lat)
+        - f2 * sin(4 * geodetic_lat)
         - f3 * sin(6 * geodetic_lat)
-        + f4 * sin(8 * geodetic_lat)
+        - f4 * sin(8 * geodetic_lat)
     )
 
     return degrees(rectifying_lat) if deg else rectifying_lat
