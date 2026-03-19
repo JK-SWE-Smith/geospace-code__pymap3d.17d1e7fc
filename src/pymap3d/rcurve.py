@@ -114,7 +114,7 @@ def transverse(lat, ell: Ellipsoid | None = None, deg: bool = True):
     """
 
     if ell is None:
-        ell = Ellipsoid.from_name("wgs84")
+        pass
 
     if deg:
         lat = radians(lat)

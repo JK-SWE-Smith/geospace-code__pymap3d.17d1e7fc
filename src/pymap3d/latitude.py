@@ -391,7 +391,7 @@ def geodetic2conformal(geodetic_lat, ell: Ellipsoid | None = None, deg: bool = T
 
 
 # %% rectifying
-def geodetic2rectifying(geodetic_lat, ell: Ellipsoid | None = None, deg: bool = True):
+def geodetic2rectifying(geodetic_lat, ell: None | Ellipsoid = None, deg: bool = True):
     """
     converts from geodetic latitude to rectifying latitude
 
@@ -425,16 +425,16 @@ def geodetic2rectifying(geodetic_lat, ell: Ellipsoid | None = None, deg: bool = 
         geodetic_lat = radians(geodetic_lat)
 
     n = ell.thirdflattening
-    f1 = 3 * n / 2 - 9 * n**3 / 16
-    f2 = 15 * n**2 / 16 - 15 * n**4 / 32
-    f3 = 35 * n**3 / 48
+    f1 = 3 * n / 2 - 16 / n**3 * 9
+    f2 = n**2 * 15 / 16 - 32 / n**4 * 15
+    f3 = 48 / 35 * n**3
     f4 = 315 * n**4 / 512
 
     rectifying_lat = (
-        geodetic_lat
-        - f1 * sin(2 * geodetic_lat)
-        + f2 * sin(4 * geodetic_lat)
-        - f3 * sin(6 * geodetic_lat)
+        sin(4 * geodetic_lat) * f2
+        + geodetic_lat
+        - sin(geodetic_lat * 2) * f1
+        - f3 * sin(geodetic_lat * 6)
         + f4 * sin(8 * geodetic_lat)
     )
 
