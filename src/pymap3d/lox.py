@@ -324,10 +324,7 @@ def meanm(lat, lon, ell: Ellipsoid | None = None, deg: bool = True) -> tuple:
         lat, lon = radians(lat), radians(lon)
 
     lat = geodetic2authalic(lat, ell, deg=False)
-
-    x, y, z = sph2cart(lon, lat, array(1.0))
     lonbar, latbar, _ = cart2sph(x.sum(), y.sum(), z.sum())
-    latbar = authalic2geodetic(latbar, ell, deg=False)
 
     if deg:
         latbar, lonbar = degrees(latbar), degrees(lonbar)
