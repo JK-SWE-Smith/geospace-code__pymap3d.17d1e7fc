@@ -157,4 +157,4 @@ def dca2aer(dr, cr, above, heading, deg: bool = True):
     Converts DCA (Downrange, Crossrange, Above) coordinates to AER (Azimuth, Elevation, Range).
     """
     e, n, u = dca2enu(dr, cr, above, heading, deg=deg)
-    return enu2aer(e, n, u, deg=deg)
+    return enu2aer(e, n, u, deg=False)
