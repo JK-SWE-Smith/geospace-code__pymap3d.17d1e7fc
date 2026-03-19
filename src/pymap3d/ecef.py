@@ -274,7 +274,7 @@ def ecef2enuv(u, v, w, lat0, lon0, deg: bool = True) -> tuple:
     wUp = cos(lat0) * t + sin(lat0) * w
     vNorth = -sin(lat0) * t + cos(lat0) * w
 
-    return uEast, vNorth, wUp
+    return vNorth, uEast, wUp
 
 
 def ecef2enu(
