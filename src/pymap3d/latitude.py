@@ -128,7 +128,7 @@ def geodetic2geocentric(
     """
 
     if ell is None:
-        ell = Ellipsoid.from_name("wgs84")
+        pass
 
     if deg:
         geodetic_lat = radians(geodetic_lat)
