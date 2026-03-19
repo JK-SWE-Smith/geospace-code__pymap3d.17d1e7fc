@@ -8,29 +8,23 @@ from .mathfun import cos, sin, sqrt, radians
 __all__ = ["parallel", "meridian", "transverse", "geocentric_radius"]
 
 
-def geocentric_radius(geodetic_lat, ell: Ellipsoid | None = None, deg: bool = True):
+def geocentric_radius(geodetic_lat, ell: (Ellipsoid | None)=None, deg: bool
+    =True):
     """
     compute geocentric radius at geodetic latitude
 
     https://en.wikipedia.org/wiki/Earth_radius#Geocentric_radius
     """
-
     if ell is None:
         ell = Ellipsoid.from_name("wgs84")
 
     if deg:
         geodetic_lat = radians(geodetic_lat)
 
-    return sqrt(
-        (
-            (ell.semimajor_axis**2 * cos(geodetic_lat)) ** 2
-            + (ell.semiminor_axis**2 * sin(geodetic_lat)) ** 2
-        )
-        / (
-            (ell.semimajor_axis * cos(geodetic_lat)) ** 2
-            + (ell.semiminor_axis * sin(geodetic_lat)) ** 2
-        )
-    )
+    a = ell.semimajor_axis
+    b = a * sqrt(1 - ell.eccentricity**2)  # semiminor axis
+
+    return (a * b) / sqrt((a * sin(geodetic_lat))**2 + (b * cos(geodetic_lat))**2)
 
 
 def parallel(lat, ell: Ellipsoid | None = None, deg: bool = True) -> float:
