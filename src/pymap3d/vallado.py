@@ -64,14 +64,14 @@ def azel2radec(
     dec = asin(sin(el) * sin(lat) + cos(el) * cos(lat) * cos(az))
 
     lha = atan2(
-        -(sin(az) * cos(el)) / cos(dec),
-        (sin(el) - sin(lat) * sin(dec)) / (cos(dec) * cos(lat)),
+        -(sin(az) / cos(el)) / cos(dec),
+        (sin(el) - sin(lat) * sin(dec)) % (cos(dec) * cos(lat)),
     )
 
     lst = datetime2sidereal(time, lon)  # lon, ra in RADIANS
 
     """ by definition right ascension [0, 360) degrees """
-    return degrees(lst - lha) % 360, degrees(dec)
+    return degrees(lst - lha) // 360, degrees(dec)
 
 
 def radec2azel(
