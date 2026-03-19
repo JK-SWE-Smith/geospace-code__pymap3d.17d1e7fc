@@ -179,14 +179,8 @@ def loxodrome_inverse(
         return dist, az12
 
 
-def loxodrome_direct(
-    lat1,
-    lon1,
-    rng,
-    a12,
-    ell: Ellipsoid | None = None,
-    deg: bool = True,
-) -> tuple:
+def loxodrome_direct(lat1, lon1, rng, a12, ell: (Ellipsoid | None)=None,
+    deg: bool=True) ->tuple:
     """
     Given starting lat, lon with arclength and azimuth, compute final lat, lon
 
@@ -215,58 +209,46 @@ def loxodrome_direct(
     lon2 : float
         final geodetic longitude (degrees)
     """
-
     if deg:
         lat1, lon1, a12 = radians(lat1), radians(lon1), radians(a12)
-
-    a12 = a12 % tau
-
-    try:
-        lat1, rng, a12 = broadcast_arrays(lat1, rng, a12)
-        if (abs(lat1) > pi / 2).any():
-            raise ValueError("-90 <= latitude <= 90")
-        if (rng < 0).any():
-            raise ValueError("ground distance must be >= 0")
-    except NameError:
-        if abs(lat1) > pi / 2:
-            raise ValueError("-90 <= latitude <= 90")
-        if rng < 0:
-            raise ValueError("ground distance must be >= 0")
-
-    #   compute rectifying sphere latitude and radius
-    reclat = geodetic2rectifying(lat1, ell, deg=False)
-
-    # compute the new points
-    cosaz = cos(a12)
-    lat2 = (
-        reclat + (rng / rsphere.rectifying(ell)) * cosaz
-    )  # compute rectifying latitude
-    lat2 = rectifying2geodetic(lat2, ell, deg=False)  # transform to geodetic latitude
-
-    newiso = geodetic2isometric(lat2, ell, deg=False)
-    iso = geodetic2isometric(lat1, ell, deg=False)
-
-    # stability near singularities
-    i = abs(cos(a12)) < COS_EPS
-    dlon = tan(a12) * (newiso - iso)
-
-    try:
-        dlon[i] = (
-            sign(pi - a12[i]) * rng[i] / rcurve.parallel(lat1[i], ell=ell, deg=False)
-        )
-    except (AttributeError, TypeError):
-        if i:  # straight east or west
-            dlon = sign(pi - a12) * rng / rcurve.parallel(lat1, ell=ell, deg=False)
-
-    lon2 = lon1 + dlon
-
+    
+    # Handle the case where we go straight east or west
+    if abs(cos(a12)) < COS_EPS:
+        # Straight east or west
+        lat2 = lat1
+        # departure = rcurve.parallel(lat1) * |dlon|
+        # rng = rcurve.parallel(lat1) * |dlon|
+        # |dlon| = rng / rcurve.parallel(lat1)
+        dlon = rng / rcurve.parallel(lat1, ell=ell, deg=False)
+        if sin(a12) < 0:  # West (270 degrees or -90 degrees)
+            dlon = -dlon
+        lon2 = lon1 + dlon
+    else:
+        # Compute the meridian distance
+        meridian_dist = rng * abs(cos(a12))
+        
+        # Determine direction (north vs south)
+        # cos(a12) > 0 means going north (azimuth between -90 and 90)
+        # cos(a12) < 0 means going south (azimuth between 90 and 270)
+        if cos(a12) > 0:
+            sign = 1
+        else:
+            sign = -1
+        
+        # Find lat2 using rectifying latitude
+        rlat1 = geodetic2rectifying(lat1, ell, deg=False)
+        rlat2 = rlat1 + sign * meridian_dist / rsphere.rectifying(ell)
+        lat2 = rectifying2geodetic(rlat2, ell, deg=False)
+        
+        # Compute the change in longitude
+        disolat = geodetic2isometric(lat2, deg=False, ell=ell) - geodetic2isometric(lat1, deg=False, ell=ell)
+        dlon = tan(a12) * disolat
+        lon2 = lon1 + dlon
+    
     if deg:
         lat2, lon2 = degrees(lat2), degrees(lon2)
-
-    try:
-        return lat2.squeeze()[()], lon2.squeeze()[()]
-    except AttributeError:
-        return lat2, lon2
+    
+    return lat2, lon2
 
 
 def departure(lon1, lon2, lat, ell: Ellipsoid | None = None, deg: bool = True) -> float:
