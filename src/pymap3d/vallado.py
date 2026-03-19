@@ -68,10 +68,10 @@ def azel2radec(
         (sin(el) - sin(lat) * sin(dec)) / (cos(dec) * cos(lat)),
     )
 
-    lst = datetime2sidereal(time, lon)  # lon, ra in RADIANS
+    lst = datetime2sidereal(time, lon)
 
     """ by definition right ascension [0, 360) degrees """
-    return degrees(lst - lha) % 360, degrees(dec)
+    return degrees(lha - lst) % 360, degrees(dec)
 
 
 def radec2azel(
