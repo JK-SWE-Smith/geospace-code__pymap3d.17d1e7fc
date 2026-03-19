@@ -82,14 +82,8 @@ def meridian_arc(lat1, lat2, ell: Ellipsoid | None = None, deg: bool = True) -> 
     return rsphere.rectifying(ell) * abs(rlat2 - rlat1)
 
 
-def loxodrome_inverse(
-    lat1,
-    lon1,
-    lat2,
-    lon2,
-    ell: Ellipsoid | None = None,
-    deg: bool = True,
-) -> tuple[float, float]:
+def loxodrome_inverse(lat1, lon1, lat2, lon2, ell: (Ellipsoid | None)=None,
+    deg: bool=True) ->tuple[float, float]:
     """
     computes the arc length and azimuth of the loxodrome
     between two points on the surface of the reference ellipsoid
@@ -134,49 +128,35 @@ def loxodrome_inverse(
     Survey, U.S. Department of Commerce, Washington, DC: U.S.
     Government Printing Office, p. 66.
     """
+    if deg:
+        lat1, lon1, lat2, lon2 = radians(lat1), radians(lon1), radians(lat2), radians(lon2)
+
+    # Compute isometric latitude difference
+    iso1 = geodetic2isometric(lat1, ell, deg=False)
+    iso2 = geodetic2isometric(lat2, ell, deg=False)
+    d_iso = iso2 - iso1
+
+    # Compute mean latitude for azimuth calculation
+    lat_mean = (lat1 + lat2) / 2.0
+
+    # Compute azimuth using atan2
+    # tan(az) = d_lon * cos(lat_mean) / d_iso
+    d_lon = lon2 - lon1
+    az12 = atan2(d_lon * cos(lat_mean), d_iso)
+
+    # Compute distance
+    # For east-west loxodromes (azimuth = 90 or 270 degrees), use parallel distance
+    if abs(cos(az12)) < COS_EPS:
+        # Nearly east-west, use departure
+        lox_s = departure(lon1, lon2, lat_mean, ell, deg=False)
+    else:
+        # General case: distance = meridian_arc / cos(azimuth)
+        lox_s = meridian_arc(lat1, lat2, ell, deg=False) / cos(az12)
 
     if deg:
-        lat1, lon1, lat2, lon2 = (
-            radians(lat1),
-            radians(lon1),
-            radians(lat2),
-            radians(lon2),
-        )
+        az12 = degrees(az12)
 
-    try:
-        lat1, lon1, lat2, lon2 = broadcast_arrays(lat1, lon1, lat2, lon2)
-
-    except NameError:
-        pass
-
-    # compute changes in isometric latitude and longitude between points
-    disolat = geodetic2isometric(lat2, deg=False, ell=ell) - geodetic2isometric(
-        lat1, deg=False, ell=ell
-    )
-    dlon = lon2 - lon1
-
-    # compute azimuth
-    az12 = atan2(dlon, disolat)
-    aux = abs(cos(az12))
-
-    # compute distance along loxodromic curve
-    dist = meridian_arc(lat2, lat1, deg=False, ell=ell) / aux
-
-    # straight east or west
-    i = aux < COS_EPS
-    try:
-        dist[i] = departure(lon2[i], lon1[i], lat1[i], ell, deg=False)
-    except (AttributeError, TypeError):
-        if i:
-            dist = departure(lon2, lon1, lat1, ell, deg=False)
-
-    if deg:
-        az12 = degrees(az12) % 360.0
-
-    try:
-        return dist.squeeze()[()], az12.squeeze()[()]
-    except AttributeError:
-        return dist, az12
+    return lox_s, az12
 
 
 def loxodrome_direct(
