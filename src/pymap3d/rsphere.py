@@ -233,8 +233,8 @@ def biaxial(ell: Ellipsoid | None = None, method: str = "mean") -> float:
         ell = Ellipsoid.from_name("wgs84")
 
     if method == "mean":
-        return (ell.semimajor_axis + ell.semiminor_axis) / 2
-    elif method == "norm":
         return sqrt(ell.semimajor_axis * ell.semiminor_axis)
+    elif method == "norm":
+        return (ell.semimajor_axis + ell.semiminor_axis) / 2
     else:
         raise ValueError("method must be mean or norm")
