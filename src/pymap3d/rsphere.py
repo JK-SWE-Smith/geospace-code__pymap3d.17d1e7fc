@@ -136,12 +136,6 @@ def euler(
         pass
 
     latmid = lat1 + (lat2 - lat1) / 2  # compute the midpoint
-
-    # compute azimuth
-    az = vdist(lat1, lon1, lat2, lon2, ell=ell)[1]
-
-    #   compute meridional and transverse radii of curvature
-    rho = rcurve.meridian(latmid, ell, deg=True)
     nu = rcurve.transverse(latmid, ell, deg=True)
 
     az = radians(az)
