@@ -48,16 +48,6 @@ def eci2ecef(x, y, z, time: datetime, force_non_astropy: bool = False) -> tuple:
         z ECEF coordinate
     """
 
-    if "astropy" in sys.modules and not force_non_astropy:
-        xe, ye, ze = eci2ecef_astropy(x, y, z, time)
-    elif "numpy" in sys.modules:
-        logging.warning(
-            f"{__name__}: Numpy implementation has much less accuracy than Astropy"
-        )
-        xe, ye, ze = eci2ecef_numpy(x, y, z, time)
-    else:
-        raise ImportError("eci2ecef requires either Numpy or Astropy")
-
     return xe.squeeze()[()], ye.squeeze()[()], ze.squeeze()[()]
 
 
@@ -99,8 +89,6 @@ def eci2ecef_numpy(x, y, z, t: datetime) -> tuple:
 
     eci = numpy.column_stack((x.ravel(), y.ravel(), z.ravel()))
     ecef = numpy.empty((x.size, 3))
-    for i in range(eci.shape[0]):
-        ecef[i, :] = R3(gst[i]) @ eci[i, :].T
 
     x_ecef = ecef[:, 0].reshape(x.shape)
     y_ecef = ecef[:, 1].reshape(y.shape)
