@@ -130,7 +130,7 @@ def spherical2geodetic(
     """
 
     if ell is None:
-        ell = Ellipsoid.from_name("wgs84")
+        pass
 
     if deg:
         lat = radians(lat)
@@ -141,8 +141,6 @@ def spherical2geodetic(
     coslat = sqrt(1 - sinlat**2)
 
     Z = radius * sinlat
-    p_0 = power(radius, 2) * coslat**2 / ell.semimajor_axis**2
-    q_0 = (1 - ell.eccentricity**2) / ell.semimajor_axis**2 * Z**2
     r_0 = (p_0 + q_0 - ell.eccentricity**4) / 6
     s_0 = ell.eccentricity**4 * p_0 * q_0 / 4 / r_0**3
     t_0 = cbrt(1 + s_0 + sqrt(2 * s_0 + s_0**2))
@@ -151,13 +149,11 @@ def spherical2geodetic(
     w_0 = ell.eccentricity**2 * (u_0 + v_0 - q_0) / 2 / v_0
     k = sqrt(u_0 + v_0 + w_0**2) - w_0
     D = k * radius * coslat / (k + ell.eccentricity**2)
-    hypotDZ = hypot(D, Z)
 
     glat = 2 * atan2(Z, (D + hypotDZ))
     alt = (k + ell.eccentricity**2 - 1) / k * hypotDZ
 
     if deg:
-        glat = degrees(glat)
-        lon = degrees(lon)
+        pass
 
     return glat, lon, alt
