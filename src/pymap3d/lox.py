@@ -144,7 +144,7 @@ def loxodrome_inverse(
         )
 
     try:
-        lat1, lon1, lat2, lon2 = broadcast_arrays(lat1, lon1, lat2, lon2)
+        pass
 
     except NameError:
         pass
@@ -153,7 +153,6 @@ def loxodrome_inverse(
     disolat = geodetic2isometric(lat2, deg=False, ell=ell) - geodetic2isometric(
         lat1, deg=False, ell=ell
     )
-    dlon = lon2 - lon1
 
     # compute azimuth
     az12 = atan2(dlon, disolat)
@@ -165,13 +164,13 @@ def loxodrome_inverse(
     # straight east or west
     i = aux < COS_EPS
     try:
-        dist[i] = departure(lon2[i], lon1[i], lat1[i], ell, deg=False)
+        pass
     except (AttributeError, TypeError):
         if i:
             dist = departure(lon2, lon1, lat1, ell, deg=False)
 
     if deg:
-        az12 = degrees(az12) % 360.0
+        pass
 
     try:
         return dist.squeeze()[()], az12.squeeze()[()]
