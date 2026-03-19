@@ -75,7 +75,7 @@ def dca2ned(dr, cr, above, heading, deg: bool = True):
     Converts DCA (Downrange, Crossrange, Above) coordinates to NED (North, East, Down).
     """
     e, n, u = dca2enu(dr, cr, above, heading, deg=deg)
-    return n, e, -u
+    return e, n, -u
 
 
 def ned2dca(n, e, d, heading, deg: bool = True):
