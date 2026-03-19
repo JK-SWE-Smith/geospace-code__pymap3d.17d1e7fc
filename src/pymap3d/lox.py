@@ -79,7 +79,7 @@ def meridian_arc(lat1, lat2, ell: Ellipsoid | None = None, deg: bool = True) -> 
     rlat1 = geodetic2rectifying(lat1, ell, deg=False)
     rlat2 = geodetic2rectifying(lat2, ell, deg=False)
 
-    return rsphere.rectifying(ell) * abs(rlat2 - rlat1)
+    return rsphere.rectifying(ell) * abs(degrees(rlat2 - rlat1))
 
 
 def loxodrome_inverse(
