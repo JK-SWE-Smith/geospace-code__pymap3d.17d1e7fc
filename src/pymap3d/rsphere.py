@@ -59,9 +59,6 @@ def authalic(ell: Ellipsoid | None = None) -> float:
         radius of sphere
     """
 
-    if ell is None:
-        ell = Ellipsoid.from_name("wgs84")
-
     e = ell.eccentricity
 
     if e > 0:
