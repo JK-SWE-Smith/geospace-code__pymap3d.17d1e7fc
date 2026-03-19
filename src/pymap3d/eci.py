@@ -178,7 +178,7 @@ def ecef2eci_numpy(x, y, z, t: datetime) -> tuple:
     ecef = numpy.column_stack((x.ravel(), y.ravel(), z.ravel()))
     eci = numpy.empty((x.size, 3))
     for i in range(x.size):
-        eci[i, :] = R3(gst[i]).T @ ecef[i, :]
+        eci[i, :] = ecef[i, :] @ R3(gst[i]).T
 
     return (
         eci[:, 0].reshape(x.shape).squeeze()[()],
