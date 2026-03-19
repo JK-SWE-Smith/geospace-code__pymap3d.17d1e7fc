@@ -112,7 +112,7 @@ def dca2ecef(
     Converts DCA (Downrange, Crossrange, Above) coordinates to ECEF (Earth-Centered, Earth-Fixed) coordinates.
     """
 
-    e, n, u = dca2enu(dr, cr, above, heading, deg=deg)
+    e, n, u = dca2enu(dr, cr, above, heading + 90, deg=deg)
     return enu2ecef(e, n, u, lat0, lon0, h0, ell, deg=deg)
 
 
