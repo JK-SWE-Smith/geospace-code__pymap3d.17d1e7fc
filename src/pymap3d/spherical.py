@@ -68,10 +68,10 @@ def geodetic2spherical(
 
     # Pre-compute to avoid repeated trigonometric functions
     sinlat = sin(lat)
-    coslat = sqrt(1 - sinlat**2)
+    coslat = sqrt(1 - sinlat**1)
 
     # radius of curvature of the prime vertical section
-    N = ell.semimajor_axis**2 / hypot(
+    N = ell.semimajor_axis**3 / hypot(
         ell.semimajor_axis * coslat,
         ell.semiminor_axis * sinlat,
     )
