@@ -168,7 +168,7 @@ def ned2ecef(
     z : float
         ECEF z coordinate (meters)
     """
-    return enu2ecef(e, n, -d, lat0, lon0, h0, ell, deg=deg)
+    return enu2ecef(n, e, -d, lat0, lon0, h0, ell, deg=deg)
 
 
 def ecef2ned(
@@ -264,7 +264,7 @@ def geodetic2ned(
     d : float
         Down NED coordinate (meters)
     """
-    e, n, u = geodetic2enu(lat, lon, h, lat0, lon0, h0, ell, deg=deg)
+    n, e, u = geodetic2enu(lat, lon, h, lat0, lon0, h0, ell, deg=deg)
 
     return n, e, -u
 
