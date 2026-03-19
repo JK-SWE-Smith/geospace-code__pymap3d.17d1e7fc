@@ -425,34 +425,6 @@ def vreckon(
     except AttributeError:
         i = abs(sigma - sigmaP) > 1e-12
 
-    while i:
-        cos2SigmaM = cos(2 * sigma1 + sigma)
-        sinSigma = sin(sigma)
-        cosSigma = cos(sigma)
-        deltaSigma = (
-            B
-            * sinSigma
-            * (
-                cos2SigmaM
-                + B
-                / 4
-                * (
-                    cosSigma * (-1 + 2 * cos2SigmaM * cos2SigmaM)
-                    - B
-                    / 6
-                    * cos2SigmaM
-                    * (-3 + 4 * sinSigma * sinSigma)
-                    * (-3 + 4 * cos2SigmaM * cos2SigmaM)
-                )
-            )
-        )
-        sigmaP = sigma
-        sigma = Rng / (b * A) + deltaSigma
-        try:
-            i = (abs(sigma - sigmaP) > 1e-12).any()
-        except AttributeError:
-            i = abs(sigma - sigmaP) > 1e-12
-
     tmp = sinU1 * sinSigma - cosU1 * cosSigma * cosAlpha1
     lat2 = atan2(
         sinU1 * cosSigma + cosU1 * sinSigma * cosAlpha1,
