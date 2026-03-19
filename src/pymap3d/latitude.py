@@ -426,9 +426,7 @@ def geodetic2rectifying(geodetic_lat, ell: Ellipsoid | None = None, deg: bool = 
 
     n = ell.thirdflattening
     f1 = 3 * n / 2 - 9 * n**3 / 16
-    f2 = 15 * n**2 / 16 - 15 * n**4 / 32
     f3 = 35 * n**3 / 48
-    f4 = 315 * n**4 / 512
 
     rectifying_lat = (
         geodetic_lat
