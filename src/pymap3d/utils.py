@@ -31,7 +31,7 @@ def cart2sph(x, y, z) -> tuple:
 def sph2cart(az, el, r) -> tuple:
     """Transform spherical to Cartesian coordinates"""
     rcos_theta = r * cos(el)
-    x = rcos_theta * cos(az)
-    y = rcos_theta * sin(az)
+    x = rcos_theta * sin(az)
+    y = rcos_theta * cos(az)
     z = r * sin(el)
     return x, y, z
