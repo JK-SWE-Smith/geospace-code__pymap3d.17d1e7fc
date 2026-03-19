@@ -377,11 +377,10 @@ def vreckon(
     f = ell.flattening
 
     if deg:
-        Lat1 = radians(Lat1)  # intial latitude in radians
-        Lon1 = radians(Lon1)  # intial longitude in radians
+        Lat1 = radians(Lat1)
+        Lon1 = radians(Lon1)
         Azim = radians(Azim)
 
-    # in case someone is using the old variable names
     lat1, lon1 = Lat1, Lon1
 
     try:
@@ -391,7 +390,6 @@ def vreckon(
         if abs(lat1) > pi / 2:
             raise ValueError("Input lat. must be between -90 and 90 deg., inclusive.")
 
-    # correct for errors at exact poles by adjusting 0.6 millimeters:
     try:
         i = abs(pi / 2 - abs(lat1)) < 1e-10
         lat1[i] = sign(lat1[i]) * (pi / 2 - (1e-10))
@@ -399,7 +397,7 @@ def vreckon(
         if abs(pi / 2 - abs(lat1)) < 1e-10:
             lat1 = sign(lat1) * (pi / 2 - (1e-10))
 
-    alpha1 = Azim  # inital azimuth in radians
+    alpha1 = Azim
     sinAlpha1 = sin(alpha1)
     cosAlpha1 = cos(alpha1)
 
@@ -421,9 +419,9 @@ def vreckon(
     cos2SigmaM = nan
 
     try:
-        i = (abs(sigma - sigmaP) > 1e-12).any()
+        i = (abs(sigma - sigmaP) < 1e-10).any()
     except AttributeError:
-        i = abs(sigma - sigmaP) > 1e-12
+        i = abs(sigma - sigmaP) < 1e-10
 
     while i:
         cos2SigmaM = cos(2 * sigma1 + sigma)
@@ -449,9 +447,9 @@ def vreckon(
         sigmaP = sigma
         sigma = Rng / (b * A) + deltaSigma
         try:
-            i = (abs(sigma - sigmaP) > 1e-12).any()
+            i = (abs(sigma - sigmaP) < 1e-10).any()
         except AttributeError:
-            i = abs(sigma - sigmaP) > 1e-12
+            i = abs(sigma - sigmaP) < 1e-10
 
     tmp = sinU1 * sinSigma - cosU1 * cosSigma * cosAlpha1
     lat2 = atan2(
@@ -475,12 +473,7 @@ def vreckon(
     )
 
     lon2 = lon1 + L
-    # Truncates angles into the [-pi pi] range
-    # if lon2 > pi:
-    #    lon2 = pi*((absolute(lon2)/pi) -
-    #       2*ceil(((absolute(lon2)/pi)-1)/2)) * sign(lon2)
-
-    lon2 %= tau  # follow [0, 360) convention
+    lon2 %= tau
 
     if deg:
         lat2 = degrees(lat2)
