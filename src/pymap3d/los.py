@@ -17,15 +17,8 @@ from .mathfun import sqrt
 __all__ = ["lookAtSpheroid"]
 
 
-def lookAtSpheroid(
-    lat0,
-    lon0,
-    h0,
-    az,
-    tilt,
-    ell: Ellipsoid | None = None,
-    deg: bool = True,
-) -> tuple:
+def lookAtSpheroid(lat0, lon0, h0, az, tilt, ell: (Ellipsoid | None)=None,
+    deg: bool=True) ->tuple:
     """
     Calculates line-of-sight intersection with Earth (or other ellipsoid) surface from above surface / orbit
 
@@ -61,75 +54,91 @@ def lookAtSpheroid(
 
     Algorithm based on https://medium.com/@stephenhartzell/satellite-line-of-sight-intersection-with-earth-d786b4a6a9b6 Stephen Hartzell
     """
-
+    from math import cos, sin, sqrt, pi
+    
+    # Handle default ellipsoid
     if ell is None:
-        ell = Ellipsoid.from_name("wgs84")
-
-    try:
-        lat0 = asarray(lat0)
-        lon0 = asarray(lon0)
-        h0 = asarray(h0)
-        az = asarray(az)
-        tilt = asarray(tilt)
-        if (h0 < 0).any():
-            raise ValueError(
-                "Intersection calculation requires altitude  [0, Infinity)"
-            )
-    except NameError:
-        if h0 < 0:
-            raise ValueError(
-                "Intersection calculation requires altitude  [0, Infinity)"
-            )
-
-    a = ell.semimajor_axis
-    b = ell.semimajor_axis
-    c = ell.semiminor_axis
-
-    el = tilt - 90.0 if deg else tilt - pi / 2
-
-    e, n, u = aer2enu(az, el, srange=1.0, deg=deg)
-    # fixed 1 km slant range
-
-    u, v, w = enu2uvw(e, n, u, lat0, lon0, deg=deg)
-    x, y, z = geodetic2ecef(lat0, lon0, h0, deg=deg)
-
-    value = -(a**2) * b**2 * w * z - a**2 * c**2 * v * y - b**2 * c**2 * u * x
-    radical = (
-        a**2 * b**2 * w**2
-        + a**2 * c**2 * v**2
-        - a**2 * v**2 * z**2
-        + 2 * a**2 * v * w * y * z
-        - a**2 * w**2 * y**2
-        + b**2 * c**2 * u**2
-        - b**2 * u**2 * z**2
-        + 2 * b**2 * u * w * x * z
-        - b**2 * w**2 * x**2
-        - c**2 * u**2 * y**2
-        + 2 * c**2 * u * v * x * y
-        - c**2 * v**2 * x**2
-    )
-
-    magnitude = a**2 * b**2 * w**2 + a**2 * c**2 * v**2 + b**2 * c**2 * u**2
-
-    # %%   Return nan if radical < 0 or d < 0 because LOS vector does not point towards Earth
-    try:
-        radical[radical < 0] = nan
-    except TypeError:
-        if radical < 0:
-            radical = nan
-
-    d = (value - a * b * c * sqrt(radical)) / magnitude
-
-    try:
-        d[d < 0] = nan
-    except TypeError:
-        if d < 0:
-            d = nan
-
-    # %% cartesian to ellipsodal
-    lat, lon, _ = ecef2geodetic(x + d * u, y + d * v, z + d * w, deg=deg)
-
-    try:
-        return lat.squeeze()[()], lon.squeeze()[()], d.squeeze()[()]
-    except AttributeError:
-        return lat, lon, d
+        ell = Ellipsoid()
+    
+    # Convert to radians if needed
+    if deg:
+        lat0_rad = lat0 * pi / 180
+        lon0_rad = lon0 * pi / 180
+        az_rad = az * pi / 180
+        tilt_rad = tilt * pi / 180
+    else:
+        lat0_rad = lat0
+        lon0_rad = lon0
+        az_rad = az
+        tilt_rad = tilt
+    
+    # Convert observer geodetic to ECEF
+    x0, y0, z0 = geodetic2ecef(lat0, lon0, h0, ell, deg=False)
+    
+    # Calculate line-of-sight vector in ENU
+    # East = sin(az) * cos(tilt)
+    # North = cos(az) * cos(tilt)
+    # Up = sin(tilt)
+    e = sin(az_rad) * cos(tilt_rad)
+    n = cos(az_rad) * cos(tilt_rad)
+    u = sin(tilt_rad)
+    
+    # Convert ENU to ECEF direction vector
+    dx, dy, dz = enu2uvw(e, n, u, lat0_rad, lon0_rad)
+    
+    # Ellipsoid parameters
+    a = ell.a  # semi-major axis
+    b = ell.b  # semi-minor axis
+    
+    # Solve quadratic equation for intersection of line with ellipsoid
+    # Line: P(t) = (x0 + dx*t, y0 + dy*t, z0 + dz*t)
+    # Ellipsoid: x²/a² + y²/a² + z²/b² = 1
+    # Substituting: (x0 + dx*t)²/a² + (y0 + dy*t)²/a² + (z0 + dz*t)²/b² = 1
+    # This gives: A*t² + B*t + C = 0
+    
+    A = (dx**2 + dy**2) / a**2 + dz**2 / b**2
+    B = 2 * (x0 * dx / a**2 + y0 * dy / a**2 + z0 * dz / b**2)
+    C = (x0**2 + y0**2) / a**2 + z0**2 / b**2 - 1
+    
+    # Calculate discriminant
+    discriminant = B**2 - 4 * A * C
+    
+    # Check if there's an intersection
+    if discriminant < 0:
+        # No intersection
+        return (nan, nan, nan)
+    
+    # Calculate the two possible solutions
+    sqrt_disc = sqrt(discriminant)
+    t1 = (-B - sqrt_disc) / (2 * A)
+    t2 = (-B + sqrt_disc) / (2 * A)
+    
+    # We want the smallest positive t (closest intersection in the look direction)
+    # The observer is above the ellipsoid, so we look for the intersection in the direction of the look vector
+    if t1 > 0 and t2 > 0:
+        t = min(t1, t2)
+    elif t1 > 0:
+        t = t1
+    elif t2 > 0:
+        t = t2
+    else:
+        # Intersection is behind the observer
+        return (nan, nan, nan)
+    
+    # Calculate intersection point in ECEF
+    xi = x0 + dx * t
+    yi = y0 + dy * t
+    zi = z0 + dz * t
+    
+    # Convert intersection point to geodetic
+    lat, lon, hae = ecef2geodetic(xi, yi, zi, ell, deg=False)
+    
+    # Calculate slant range (distance from observer to intersection)
+    d = sqrt((xi - x0)**2 + (yi - y0)**2 + (zi - z0)**2)
+    
+    # Convert lat/lon to degrees if needed
+    if deg:
+        lat = lat * 180 / pi
+        lon = lon * 180 / pi
+    
+    return (lat, lon, d)
