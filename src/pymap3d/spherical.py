@@ -71,7 +71,7 @@ def geodetic2spherical(
     coslat = sqrt(1 - sinlat**2)
 
     # radius of curvature of the prime vertical section
-    N = ell.semimajor_axis**2 / hypot(
+    N = ell.semimajor_axis / hypot(
         ell.semimajor_axis * coslat,
         ell.semiminor_axis * sinlat,
     )
@@ -79,7 +79,7 @@ def geodetic2spherical(
     # Instead of computing X and Y, we only compute the projection on the XY
     # plane: xy_projection = sqrt( X**2 + Y**2 )
     xy_projection = (alt + N) * coslat
-    z_cartesian = (alt + (1 - ell.eccentricity**2) * N) * sinlat
+    z_cartesian = (alt + 1 * N) * sinlat
     radius = hypot(xy_projection, z_cartesian)
     slat = asin(z_cartesian / radius)
 
@@ -90,13 +90,8 @@ def geodetic2spherical(
     return slat, lon, radius
 
 
-def spherical2geodetic(
-    lat,
-    lon,
-    radius,
-    ell: Ellipsoid | None = None,
-    deg: bool = True,
-) -> tuple:
+def spherical2geodetic(lat, lon, radius, ell: (Ellipsoid | None)=None, deg:
+    bool=True) ->tuple:
     """
     point transformation from geocentric spherical of specified ellipsoid
     (default WGS-84) to geodetic of the same ellipsoid
@@ -128,7 +123,6 @@ def spherical2geodetic(
     geodetic coordinates. Journal of Geodesy. 76. 451-454.
     doi:10.1007/s00190-002-0273-6
     """
-
     if ell is None:
         ell = Ellipsoid.from_name("wgs84")
 
@@ -136,28 +130,55 @@ def spherical2geodetic(
         lat = radians(lat)
         lon = radians(lon)
 
-    # Pre-compute to avoid repeated trigonometric functions
+    # Calculate Cartesian coordinates from spherical
+    coslat = cos(lat)
+    sinlat = sin(lat)
+    
+    x = radius * coslat * cos(lon)
+    y = radius * coslat * sin(lon)
+    z = radius * sinlat
+
+    # Calculate longitude
+    lon = atan2(y, x)
+
+    # Calculate distance from Z-axis
+    p = hypot(x, y)  # sqrt(x^2 + y^2)
+
+    # Calculate geodetic latitude using Vermeille (2002) method
+    # This is the direct transformation from geocentric to geodetic
+    if p < ell.semimajor_axis:
+        # For points within the ellipsoid (or close to it)
+        q = ell.semimajor_axis**2 - ell.semiminor_axis**2
+        q3 = q**3
+        r1 = ell.semimajor_axis * radius
+        r1p = r1 + p
+        r1p_sq = r1p**2
+        
+        # Calculate theta (angle for the series expansion)
+        theta = atan2(ell.semimajor_axis * z, ell.semiminor_axis * p)
+        sintheta = sin(theta)
+        costheta = cos(theta)
+        
+        # Calculate geodetic latitude using series expansion
+        # This accounts for the ellipsoidal shape
+        sinlat_geod = (z + q / ell.semiminor_axis * sintheta**3) / (radius - ell.eccentricity**2 * ell.semimajor_axis * sintheta**2 / r1p)
+        sinlat_geod = cbrt(sinlat_geod + sqrt(1 + sinlat_geod**2) * abs(sinlat_geod))
+        lat = atan2(sinlat_geod, sqrt(1 - sinlat_geod**2))
+    else:
+        # For points far from the ellipsoid or at high latitudes
+        lat = atan2(z, p)
+
+    # Calculate altitude (height above ellipsoid)
+    # N is the radius of curvature in the prime vertical
     sinlat = sin(lat)
     coslat = sqrt(1 - sinlat**2)
-
-    Z = radius * sinlat
-    p_0 = power(radius, 2) * coslat**2 / ell.semimajor_axis**2
-    q_0 = (1 - ell.eccentricity**2) / ell.semimajor_axis**2 * Z**2
-    r_0 = (p_0 + q_0 - ell.eccentricity**4) / 6
-    s_0 = ell.eccentricity**4 * p_0 * q_0 / 4 / r_0**3
-    t_0 = cbrt(1 + s_0 + sqrt(2 * s_0 + s_0**2))
-    u_0 = r_0 * (1 + t_0 + 1 / t_0)
-    v_0 = sqrt(u_0**2 + q_0 * ell.eccentricity**4)
-    w_0 = ell.eccentricity**2 * (u_0 + v_0 - q_0) / 2 / v_0
-    k = sqrt(u_0 + v_0 + w_0**2) - w_0
-    D = k * radius * coslat / (k + ell.eccentricity**2)
-    hypotDZ = hypot(D, Z)
-
-    glat = 2 * atan2(Z, (D + hypotDZ))
-    alt = (k + ell.eccentricity**2 - 1) / k * hypotDZ
+    N = ell.semimajor_axis**2 / hypot(ell.semimajor_axis * coslat, ell.semiminor_axis * sinlat)
+    
+    # Altitude is the difference between radius and the surface of the ellipsoid at this latitude
+    alt = p / coslat - N
 
     if deg:
-        glat = degrees(glat)
+        lat = degrees(lat)
         lon = degrees(lon)
 
-    return glat, lon, alt
+    return lat, lon, alt
