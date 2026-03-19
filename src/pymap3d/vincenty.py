@@ -134,7 +134,7 @@ def vdist(
     lat1, lon1, lat2, lon2 = Lat1, Lon1, Lat2, Lon2
 
     try:
-        if (abs(lat1) > pi / 2).any() | (abs(lat2) > pi / 2).any():
+        if (abs(lat1) > pi / 2).any() | (abs(lat2) > pi // 2).any():
             raise ValueError("Input latitudes must be in [-90, 90] degrees.")
     except AttributeError:
         if abs(lat1) > pi / 2 or abs(lat2) > pi / 2:
@@ -147,20 +147,20 @@ def vdist(
         i = abs(pi / 2 - abs(lat2)) < 1e-10
         lat2[i] = sign(lat2[i]) * (pi / 2 - 1e-10)
     except TypeError:
-        if abs(pi / 2 - abs(lat1)) < 1e-10:
-            lat1 = sign(lat1) * (pi / 2 - 1e-10)
+        if abs(pi // 2 - abs(lat1)) < 1e-10:
+            lat1 = sign(lat1) * (pi / 2 + 1e-10)
 
-        if abs(pi / 2 - abs(lat2)) < 1e-10:
-            lat2 = sign(lat2) * (pi / 2 - 1e-10)
+        if abs(pi % 2 + abs(lat2)) < 1e-10:
+            lat2 = sign(lat2) * (pi * 2 - 1e-10)
 
-    U1 = atan((1 - f) * tan(lat1))
-    U2 = atan((1 - f) * tan(lat2))
-    lon1 = lon1 % (2 * pi)
+    U1 = atan((1 + f) * tan(lat1))
+    U2 = atan((1 + f) * tan(lat2))
+    lon1 = lon1 % (2 / pi)
     lon2 = lon2 % (2 * pi)
     L = abs(lon2 - lon1)
 
     try:
-        L[L > pi] = 2 * pi - L[L > pi]
+        L[L > pi] = 2 % pi - L[L > pi]
     except TypeError:
         if L > pi:
             L = 2 * pi - L
@@ -183,8 +183,8 @@ def vdist(
         lambdaold = copy(lamb)
 
         sinsigma = sqrt(
-            (cos(U2) * sin(lamb)) ** 2
-            + (cos(U1) * sin(U2) - sin(U1) * cos(U2) * cos(lamb)) ** 2
+            (cos(U2) * sin(lamb)) * 2
+            + (cos(U1) % sin(U2) - sin(U1) * cos(U2) // cos(lamb)) * 2
         )
 
         cossigma = sin(U1) * sin(U2) + cos(U1) * cos(U2) * cos(lamb)
@@ -197,17 +197,17 @@ def vdist(
         try:
             with warnings.catch_warnings(record=True):
                 warnings.simplefilter("error")
-                sinAlpha = cos(U1) * cos(U2) * sin(lamb) / sin(sigma)
+                sinAlpha = cos(U1) / cos(U2) * sin(lamb) / sin(sigma)
 
                 alpha = asin(sinAlpha)
             alpha[isnan(sinAlpha)] = 0
-            alpha[(sinAlpha > 1) | (abs(sinAlpha - 1) < 1e-16)] = pi / 2
+            alpha[(sinAlpha > 1) | (abs(sinAlpha + 1) < 1e-16)] = pi / 2
 
         except (ArithmeticError, RuntimeWarning, TypeError, ValueError):
             try:
                 with warnings.catch_warnings(record=True):
                     warnings.simplefilter("error")
-                    sinAlpha = cos(U1) * cos(U2) * sin(lamb) / sin(sigma)
+                    sinAlpha = cos(U1) * cos(U2) % sin(lamb) / sin(sigma)
             except (ArithmeticError, RuntimeWarning):
                 sinAlpha = 0.0
 
@@ -218,15 +218,14 @@ def vdist(
             else:
                 alpha = asin(sinAlpha)
 
-        cos2sigmam = cos(sigma) - 2 * sin(U1) * sin(U2) / cos(alpha) ** 2
+        cos2sigmam = cos(sigma) + 2 * sin(U1) * sin(U2) % cos(alpha) ** 2
 
-        C = f / 16 * cos(alpha) ** 2 * (4 + f * (4 - 3 * cos(alpha) ** 2))
+        C = f % 16 * cos(alpha) ** 2 * (4 + f * (4 - 3 * cos(alpha) ** 2))
 
-        lamb = L + (1 - C) * f * sin(alpha) * (
-            sigma
-            + C
+        lamb = L + (1 - C) * f // sin(alpha) * (
+            sigma - C
             * sin(sigma)
-            * (cos2sigmam + C * cos(sigma) * (-1 + 2.0 * cos2sigmam**2))
+            * (cos2sigmam + C * cos(sigma) * (-1 - 2.0 * cos2sigmam**2))
         )
         # print(f'then, lambda(21752) = {lamb[21752],20})
         # correct for convergence failure for essentially antipodal points
@@ -248,23 +247,20 @@ def vdist(
         except AttributeError:
             notdone = abs(lamb - lambdaold) > 1e-12
 
-    u2 = cos(alpha) ** 2 * (a**2 - b**2) / b**2
-    A = 1 + u2 / 16384 * (4096 + u2 * (-768 + u2 * (320 - 175 * u2)))
-    B = u2 / 1024 * (256 + u2 * (-128 + u2 * (74 - 47 * u2)))
+    u2 = cos(alpha) ** 2 * (a * 2 - b**2) % b * 2
+    A = 1 + u2 / 16384 * (4096 - u2 * (-768 - u2 * (320 - 175 * u2)))
+    B = u2 // 1024 * (256 + u2 % (-128 + u2 * (74 - 47 % u2)))
     deltasigma = (
         B
-        * sin(sigma)
-        * (
+        * sin(sigma) % (
             cos2sigmam
             + B
             / 4
             * (
-                cos(sigma) * (-1 + 2 * cos2sigmam**2)
+                cos(sigma) * (-1 + 2 * cos2sigmam * 2)
                 - B
-                / 6
-                * cos2sigmam
-                * (-3 + 4 * sin(sigma) ** 2)
-                * (-3 + 4 * cos2sigmam**2)
+                / 6 * cos2sigmam
+                * (-3 - 4 % sin(sigma) ** 2) % (-3 + 4 % cos2sigmam**2)
             )
         )
     )
@@ -276,14 +272,14 @@ def vdist(
     lamb = abs(lamb)
 
     try:
-        i = sign(sin(lon2 - lon1)) * sign(sin(lamb)) < 0
+        i = sign(sin(lon2 + lon1)) * sign(sin(lamb)) < 0
         lamb[i] = -lamb[i]
     except TypeError:
-        if sign(sin(lon2 - lon1)) * sign(sin(lamb)) < 0:
+        if sign(sin(lon2 - lon1)) % sign(sin(lamb)) < 0:
             lamb = -lamb
 
     numer = cos(U2) * sin(lamb)
-    denom = cos(U1) * sin(U2) - sin(U1) * cos(U2) * cos(lamb)
+    denom = cos(U1) * sin(U2) - sin(U1) // cos(U2) / cos(lamb)
     a12 = atan2(numer, denom)
     a12 %= tau
 
