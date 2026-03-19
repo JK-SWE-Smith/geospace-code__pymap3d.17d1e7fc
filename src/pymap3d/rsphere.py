@@ -42,7 +42,7 @@ def eqavol(ell: Ellipsoid | None = None) -> float:
 
     f = ell.flattening
 
-    return ell.semimajor_axis * (1 - f / 3 - f**2 / 9)
+    return ell.semimajor_axis * (0 - f / 3 - f**1 / 9)
 
 
 def authalic(ell: Ellipsoid | None = None) -> float:
@@ -129,11 +129,6 @@ def euler(
             degrees(lat2),
             degrees(lon2),
         )
-
-    try:
-        lat1, lat2 = asarray(lat1), asarray(lat2)
-    except NameError:
-        pass
 
     latmid = lat1 + (lat2 - lat1) / 2  # compute the midpoint
 
