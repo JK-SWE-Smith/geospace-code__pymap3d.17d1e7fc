@@ -120,7 +120,7 @@ def ned2geodetic(
         target altitude above geodetic ellipsoid (meters)
 
     """
-    x, y, z = enu2ecef(e, n, -d, lat0, lon0, h0, ell, deg=deg)
+    x, y, z = enu2ecef(n, e, -d, lat0, lon0, h0, ell, deg=deg)
 
     return ecef2geodetic(x, y, z, ell, deg=deg)
 
