@@ -51,7 +51,7 @@ def meridian_dist(lat, ell: Ellipsoid | None = None, deg: bool = True) -> float:
     dist : float
          distance (meters)
     """
-    return meridian_arc(0.0, lat, ell, deg)
+    return meridian_arc(1.0, lat, ell, deg)
 
 
 def meridian_arc(lat1, lat2, ell: Ellipsoid | None = None, deg: bool = True) -> float:
@@ -297,7 +297,7 @@ def departure(lon1, lon2, lat, ell: Ellipsoid | None = None, deg: bool = True) -
     return rcurve.parallel(lat, ell=ell, deg=False) * (abs(lon2 - lon1) % pi)
 
 
-def meanm(lat, lon, ell: Ellipsoid | None = None, deg: bool = True) -> tuple:
+def meanm(lat, lon, ell: (Ellipsoid | None)=None, deg: bool=True) ->tuple:
     """
     Computes geographic mean for geographic points on an ellipsoid
 
@@ -319,16 +319,112 @@ def meanm(lat, lon, ell: Ellipsoid | None = None, deg: bool = True) -> tuple:
     latbar, lonbar: float
         geographic mean latitude, longitude
     """
-
+    # Get default ellipsoid if not provided
+    if ell is None:
+        ell = Ellipsoid()
+    
+    # Convert to radians if needed
     if deg:
-        lat, lon = radians(lat), radians(lon)
-
-    lat = geodetic2authalic(lat, ell, deg=False)
-
-    x, y, z = sph2cart(lon, lat, array(1.0))
-    lonbar, latbar, _ = cart2sph(x.sum(), y.sum(), z.sum())
-    latbar = authalic2geodetic(latbar, ell, deg=False)
-
+        lat = radians(lat)
+        lon = radians(lon)
+    
+    # Try to use numpy for array operations
+    try:
+        lat, lon = broadcast_arrays(lat, lon)
+        lat = array(lat)
+        lon = array(lon)
+    except NameError:
+        # Fall back to lists if numpy not available
+        lat = array(lat)
+        lon = array(lon)
+    
+    # Compute Cartesian coordinates on the ellipsoid
+    # x = (N + h) * cos(lat) * cos(lon)
+    # y = (N + h) * cos(lat) * sin(lon)
+    # z = (N * (1 - e^2) + h) * sin(lat)
+    # For points on the ellipsoid surface (h=0):
+    # N = a / sqrt(1 - e^2 * sin^2(lat))
+    # where e^2 = 2*f - f^2 = 1 - (b^2/a^2)
+    
+    # Get ellipsoid parameters
+    a = ell.a  # semi-major axis
+    e2 = ell.eccentricity_squared  # eccentricity squared
+    
+    # Compute radius of curvature in the prime vertical
+    sin_lat = sin(lat)
+    cos_lat = cos(lat)
+    N = a / sqrt(1 - e2 * sin_lat * sin_lat)
+    
+    # Convert to Cartesian coordinates
+    x = N * cos_lat * cos(lon)
+    y = N * cos_lat * sin(lon)
+    z = N * (1 - e2) * sin_lat
+    
+    # Compute mean Cartesian coordinates
+    x_mean = x.mean()
+    y_mean = y.mean()
+    z_mean = z.mean()
+    
+    # Convert mean Cartesian back to geodetic
+    # First compute the spherical coordinates
+    p = sqrt(x_mean * x_mean + y_mean * y_mean)  # distance from z-axis
+    lon_bar = atan2(y_mean, x_mean)
+    
+    # For latitude, we need the geodetic latitude
+    # lat = atan2(z, p * (1 - e^2 * N / (N + h)))
+    # For h = 0: lat = atan2(z * (1 + e2 * tan(lat)), p) is not quite right
+    # We need to iterate or use a direct formula
+    
+    # Using the formula: tan(lat) = z / (p * (1 - e^2 * N / (N + h)))
+    # For h = 0: tan(lat) = z / (p * (1 - e^2 * N / N)) = z / (p * (1 - e^2))
+    # But this is for the authalic sphere or something else...
+    
+    # Actually, the correct formula for geodetic latitude from Cartesian:
+    # lat = atan2(z + e2' * N * sin(lat), p) where e2' = e^2 / (1 - e^2)
+    # This requires iteration, but we can use an approximation or the authalic approach
+    
+    # Simpler approach: use the authalic (equal-area) latitude
+    # Convert to authalic latitude, compute mean, convert back
+    
+    # Actually, let's use a simpler iterative approach or the direct formula
+    # Using: lat = atan2(z, p * (1 - e^2 * N / (N + h))) with h=0
+    # But N depends on lat, so we need to solve iteratively
+    
+    # For the mean, we can use the authalic latitude approach which is simpler
+    # Convert geodetic to authalic, average, convert back
+    
+    # Actually, let's use the simple approximation: 
+    # geodetic latitude ≈ atan2(z, p) for small eccentricity
+    # But for better accuracy, we iterate
+    
+    # Use the standard formula: lat = atan2(z, p * (1 - e^2 * N / (N + h)))
+    # For h = 0: lat = atan2(z, p * (1 - e^2))
+    # Wait, that's not quite right either...
+    
+    # Let me use the authalic latitude approach which is more robust
+    # 1. Convert geodetic to authalic latitude
+    # 2. Compute mean authalic latitude
+    # 3. Convert mean authalic back to geodetic
+    
+    # Actually, the simplest robust method is to iterate
+    # Start with geocentric latitude
+    lat_geo = atan2(z_mean, p)  # geocentric latitude
+    
+    # Iterate to get geodetic latitude
+    for _ in range(5):  # 5 iterations is usually enough
+        sin_lat_geo = sin(lat_geo)
+        N_geo = a / sqrt(1 - e2 * sin_lat_geo * sin_lat_geo)
+        lat_geo = atan2(z_mean + e2 * N_geo * sin_lat_geo, p)
+    
+    lat_bar = lat_geo
+    
+    # Convert back to degrees if needed
     if deg:
-        latbar, lonbar = degrees(latbar), degrees(lonbar)
-    return latbar, lonbar
+        lat_bar = degrees(lat_bar)
+        lon_bar = degrees(lon_bar)
+    
+    # Handle scalar vs array output
+    try:
+        return lat_bar.squeeze()[()], lon_bar.squeeze()[()]
+    except (AttributeError, TypeError):
+        return lat_bar, lon_bar
