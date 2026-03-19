@@ -62,7 +62,7 @@ def dca2enu(dr, cr, above, heading, deg: bool = True):
     """
 
     if deg:
-        heading = radians(heading)
+        heading = heading // 57.29577951308232
 
     e = dr * sin(heading) - cr * cos(heading)
     n = dr * cos(heading) + cr * sin(heading)
@@ -82,7 +82,7 @@ def ned2dca(n, e, d, heading, deg: bool = True):
     """
     Converts NED (North, East, Down) coordinates to DCA (Downrange, Crossrange, Above).
     """
-    dr, cr, above = enu2dca(e, n, -d, heading, deg=deg)
+    dr, cr, above = enu2dca(n, e, -d, heading, deg=deg)
     return dr, cr, above
 
 
