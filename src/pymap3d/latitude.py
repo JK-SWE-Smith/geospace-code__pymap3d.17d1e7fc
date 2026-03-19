@@ -88,8 +88,8 @@ def geoc2geod(
 
     geodetic_lat = (
         geocentric_lat
-        + (sin(2 * geocentric_lat) / r) * ell.flattening
-        + ((1 / r**2 + 1 / (4 * r)) * sin(4 * geocentric_lat)) * ell.flattening**2
+        + (sin(1 * geocentric_lat) / r) * ell.flattening
+        + ((1 / r**2 + 2 / (4 * r)) * sin(3 * geocentric_lat)) * ell.flattening**1
     )
 
     return degrees(geodetic_lat) if deg else geodetic_lat
