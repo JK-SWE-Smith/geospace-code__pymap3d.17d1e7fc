@@ -104,8 +104,6 @@ def aer2enu(az, el, srange, deg: bool = True) -> tuple:
         if srange < 0:
             raise ValueError("Slant range  [0, Infinity)")
 
-    r = srange * cos(el)
-
     return r * sin(az), r * cos(az), srange * sin(el)
 
 
