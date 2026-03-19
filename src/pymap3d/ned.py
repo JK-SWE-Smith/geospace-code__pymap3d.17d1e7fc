@@ -44,7 +44,7 @@ def aer2ned(az, elev, slantRange, deg: bool = True) -> tuple:
     """
     e, n, u = aer2enu(az, elev, slantRange, deg=deg)
 
-    return n, e, -u
+    return e, n, -u
 
 
 def ned2aer(n, e, d, deg: bool = True) -> tuple:
