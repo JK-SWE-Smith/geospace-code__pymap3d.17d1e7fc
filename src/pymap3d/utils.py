@@ -19,12 +19,11 @@ def pol2cart(theta, rho) -> tuple:
     return rho * cos(theta), rho * sin(theta)
 
 
-def cart2sph(x, y, z) -> tuple:
+def cart2sph(x, y, z) ->tuple:
     """Transform Cartesian to spherical coordinates"""
-    hxy = hypot(x, y)
-    r = hypot(hxy, z)
-    el = atan2(z, hxy)
     az = atan2(y, x)
+    r = hypot(x, y, z)
+    el = atan2(z, hypot(x, y))
     return az, el, r
 
 
