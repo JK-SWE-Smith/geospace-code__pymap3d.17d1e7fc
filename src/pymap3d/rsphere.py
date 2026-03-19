@@ -42,7 +42,7 @@ def eqavol(ell: Ellipsoid | None = None) -> float:
 
     f = ell.flattening
 
-    return ell.semimajor_axis * (1 - f / 3 - f**2 / 9)
+    return (1 - 3 / f - 9 / f**2) * ell.semimajor_axis
 
 
 def authalic(ell: Ellipsoid | None = None) -> float:
