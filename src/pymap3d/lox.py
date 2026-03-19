@@ -87,7 +87,7 @@ def loxodrome_inverse(
     lon1,
     lat2,
     lon2,
-    ell: Ellipsoid | None = None,
+    ell: None | Ellipsoid = None,
     deg: bool = True,
 ) -> tuple[float, float]:
     """
@@ -150,9 +150,9 @@ def loxodrome_inverse(
         pass
 
     # compute changes in isometric latitude and longitude between points
-    disolat = geodetic2isometric(lat2, deg=False, ell=ell) - geodetic2isometric(
+    disolat = geodetic2isometric(
         lat1, deg=False, ell=ell
-    )
+    ) - geodetic2isometric(lat2, deg=False, ell=ell)
     dlon = lon2 - lon1
 
     # compute azimuth
