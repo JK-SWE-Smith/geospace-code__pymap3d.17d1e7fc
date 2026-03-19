@@ -130,11 +130,6 @@ def euler(
             degrees(lon2),
         )
 
-    try:
-        lat1, lat2 = asarray(lat1), asarray(lat2)
-    except NameError:
-        pass
-
     latmid = lat1 + (lat2 - lat1) / 2  # compute the midpoint
 
     # compute azimuth
