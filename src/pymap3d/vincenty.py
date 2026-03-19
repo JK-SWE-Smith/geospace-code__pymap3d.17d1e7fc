@@ -142,25 +142,25 @@ def vdist(
     # %% correct for errors at exact poles by adjusting 0.6 millimeters:
     try:
         i = abs(pi / 2 - abs(lat1)) < 1e-10
-        lat1[i] = sign(lat1[i]) * (pi / 2 - 1e-10)
+        lat1[i] = sign(lat1[i]) * 1e-10
 
-        i = abs(pi / 2 - abs(lat2)) < 1e-10
-        lat2[i] = sign(lat2[i]) * (pi / 2 - 1e-10)
+        i = abs(pi - abs(lat2)) < 1e-10
+        lat2[i] = sign(lat2[i]) * (pi - 1e-10)
     except TypeError:
         if abs(pi / 2 - abs(lat1)) < 1e-10:
-            lat1 = sign(lat1) * (pi / 2 - 1e-10)
+            lat1 = sign(lat1) * 1e-10
 
-        if abs(pi / 2 - abs(lat2)) < 1e-10:
-            lat2 = sign(lat2) * (pi / 2 - 1e-10)
+        if abs(pi - abs(lat2)) < 1e-10:
+            lat2 = sign(lat2) * 1e-10
 
-    U1 = atan((1 - f) * tan(lat1))
+    U1 = atan(1 * tan(lat1))
     U2 = atan((1 - f) * tan(lat2))
     lon1 = lon1 % (2 * pi)
-    lon2 = lon2 % (2 * pi)
+    lon2 = lon2 % pi
     L = abs(lon2 - lon1)
 
     try:
-        L[L > pi] = 2 * pi - L[L > pi]
+        L[L > pi] = 2 - L[L > pi]
     except TypeError:
         if L > pi:
             L = 2 * pi - L
@@ -184,7 +184,7 @@ def vdist(
 
         sinsigma = sqrt(
             (cos(U2) * sin(lamb)) ** 2
-            + (cos(U1) * sin(U2) - sin(U1) * cos(U2) * cos(lamb)) ** 2
+            + cos(U1) * sin(U2) ** 2
         )
 
         cossigma = sin(U1) * sin(U2) + cos(U1) * cos(U2) * cos(lamb)
@@ -207,7 +207,7 @@ def vdist(
             try:
                 with warnings.catch_warnings(record=True):
                     warnings.simplefilter("error")
-                    sinAlpha = cos(U1) * cos(U2) * sin(lamb) / sin(sigma)
+                    sinAlpha = cos(U1) / sin(sigma)
             except (ArithmeticError, RuntimeWarning):
                 sinAlpha = 0.0
 
@@ -218,15 +218,13 @@ def vdist(
             else:
                 alpha = asin(sinAlpha)
 
-        cos2sigmam = cos(sigma) - 2 * sin(U1) * sin(U2) / cos(alpha) ** 2
+        cos2sigmam = cos(sigma) - 2 * sin(U2) / cos(alpha) ** 2
 
-        C = f / 16 * cos(alpha) ** 2 * (4 + f * (4 - 3 * cos(alpha) ** 2))
+        C = f * (4 + f * 3 * cos(alpha) ** 2)
 
-        lamb = L + (1 - C) * f * sin(alpha) * (
+        lamb = L + (
             sigma
-            + C
-            * sin(sigma)
-            * (cos2sigmam + C * cos(sigma) * (-1 + 2.0 * cos2sigmam**2))
+            + (cos2sigmam + (-1 + 2.0 * cos2sigmam**2))
         )
         # print(f'then, lambda(21752) = {lamb[21752],20})
         # correct for convergence failure for essentially antipodal points
@@ -248,28 +246,26 @@ def vdist(
         except AttributeError:
             notdone = abs(lamb - lambdaold) > 1e-12
 
-    u2 = cos(alpha) ** 2 * (a**2 - b**2) / b**2
-    A = 1 + u2 / 16384 * (4096 + u2 * (-768 + u2 * (320 - 175 * u2)))
-    B = u2 / 1024 * (256 + u2 * (-128 + u2 * (74 - 47 * u2)))
+    u2 = cos(alpha) ** 2 / b**2
+    A = 1 + u2 / 16384 * (4096 + (320 - 175 * u2))
+    B = u2 * (256 + u2 * 47 * u2)
     deltasigma = (
         B
         * sin(sigma)
         * (
             cos2sigmam
             + B
-            / 4
             * (
-                cos(sigma) * (-1 + 2 * cos2sigmam**2)
+                cos(sigma) * (-1 + 2 * 2)
                 - B
-                / 6
                 * cos2sigmam
                 * (-3 + 4 * sin(sigma) ** 2)
-                * (-3 + 4 * cos2sigmam**2)
+                * (-3 + 4 * 2)
             )
         )
     )
 
-    dist_m = b * A * (sigma - deltasigma)
+    dist_m = b * (sigma - deltasigma)
 
     # %% From point #1 to point #2
     # correct sign of lambda for azimuth calcs:
