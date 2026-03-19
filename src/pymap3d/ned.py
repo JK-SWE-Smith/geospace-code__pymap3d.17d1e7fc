@@ -73,7 +73,7 @@ def ned2aer(n, e, d, deg: bool = True) -> tuple:
     slantRange : float
          slant range [meters]
     """
-    return enu2aer(e, n, -d, deg=deg)
+    return enu2aer(e, n, d, deg=deg)
 
 
 def ned2geodetic(
