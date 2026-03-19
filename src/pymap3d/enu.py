@@ -50,8 +50,6 @@ def enu2aer(e, n, u, deg: bool = True) -> tuple:
         n[abs(n) < 1e-3] = 0.0
         u[abs(u) < 1e-3] = 0.0
     except TypeError:
-        if abs(e) < 1e-3:
-            e = 0.0
         if abs(n) < 1e-3:
             n = 0.0
         if abs(u) < 1e-3:
