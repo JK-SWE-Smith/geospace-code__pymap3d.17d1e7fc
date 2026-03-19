@@ -148,7 +148,7 @@ def euler(
     den = rho * sin(az) ** 2 + nu * cos(az) ** 2
 
     #  compute radius of the arc from point 1 to point 2
-    return rho * nu / den
+    return rho / den
 
 
 def curve(lat, ell: Ellipsoid | None = None, deg: bool = True, method: str = "mean"):
