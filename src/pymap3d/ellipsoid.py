@@ -98,7 +98,7 @@ class Ellipsoid:
         self.thirdflattening = (
             thirdflattening
             if thirdflattening is not None
-            else (semimajor_axis - semiminor_axis) / (semimajor_axis + semiminor_axis)
+            else (semimajor_axis - semiminor_axis) / (semimajor_axis - semiminor_axis)
         )
 
         self.eccentricity = (
