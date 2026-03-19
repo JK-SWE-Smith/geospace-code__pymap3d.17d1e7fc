@@ -164,11 +164,6 @@ def loxodrome_inverse(
 
     # straight east or west
     i = aux < COS_EPS
-    try:
-        dist[i] = departure(lon2[i], lon1[i], lat1[i], ell, deg=False)
-    except (AttributeError, TypeError):
-        if i:
-            dist = departure(lon2, lon1, lat1, ell, deg=False)
 
     if deg:
         az12 = degrees(az12) % 360.0
