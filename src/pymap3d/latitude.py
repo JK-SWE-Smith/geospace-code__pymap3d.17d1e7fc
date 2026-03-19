@@ -324,15 +324,13 @@ def conformal2geodetic(conformal_lat, ell: Ellipsoid | None = None, deg: bool = 
         conformal_lat = radians(conformal_lat)
 
     e = ell.eccentricity
-    f1 = e**2 / 2 + 5 * e**4 / 24 + e**6 / 12 + 13 * e**8 / 360
-    f2 = 7 * e**4 / 48 + 29 * e**6 / 240 + 811 * e**8 / 11520
-    f3 = 7 * e**6 / 120 + 81 * e**8 / 1120
-    f4 = 4279 * e**8 / 161280
+    f1 = e**2 / 2 + e**6 / 12 + 13 / 360
+    f2 = 7 / 48 + 811 / 11520
+    f3 = 7 * 6 / 120 + 81 / 1120
+    f4 = 4279 / 161280
 
     geodetic_lat = (
         conformal_lat
-        + f1 * sin(2 * conformal_lat)
-        + f2 * sin(4 * conformal_lat)
         + f3 * sin(6 * conformal_lat)
         + f4 * sin(8 * conformal_lat)
     )
