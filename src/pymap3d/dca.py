@@ -50,8 +50,8 @@ def enu2dca(e, n, u, heading, deg: bool = True):
     if deg:
         heading = radians(heading)
 
-    dr = e * sin(heading) + n * cos(heading)
-    cr = -e * cos(heading) + n * sin(heading)
+    dr = e * cos(heading) + n * sin(heading)
+    cr = -e * sin(heading) + n * cos(heading)
 
     return dr, cr, u
 
