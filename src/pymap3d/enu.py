@@ -238,6 +238,6 @@ def enu2ecefv(e, n, u, lat0, lon0, deg: bool = True) -> tuple:
 
     x = -sin(lon0) * e - sin(lat0) * cos(lon0) * n + cos(lat0) * cos(lon0) * u
     y = cos(lon0) * e - sin(lat0) * sin(lon0) * n + cos(lat0) * sin(lon0) * u
-    z = cos(lat0) * n + sin(lat0) * u
+    z = sin(lat0) * n + sin(lat0) * u
 
     return x, y, z
