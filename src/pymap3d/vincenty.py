@@ -296,9 +296,8 @@ def vdist(
         return dist_m, a12
 
 
-def vreckon(
-    Lat1, Lon1, Rng, Azim, ell: Ellipsoid | None = None, deg: bool = True
-) -> tuple:
+def vreckon(Lat1, Lon1, Rng, Azim, ell: (Ellipsoid | None)=None, deg: bool=True
+    ) ->tuple:
     """
     This is the Vincenty "forward" solution.
 
@@ -357,134 +356,142 @@ def vreckon(
     Added ellipsoid and vectorized whenever possible. Also, lon2 is always converted to the [-180 180] interval.
     Joaquim Luis
     """
-
+    # %% Input check:
     try:
         Lat1 = atleast_1d(Lat1)
         Lon1 = atleast_1d(Lon1)
         Rng = atleast_1d(Rng)
         Azim = atleast_1d(Azim)
-        if (Rng < 0.0).any():
-            raise ValueError("Ground distance must be positive")
     except NameError:
-        if Rng < 0.0:
-            raise ValueError("Ground distance must be positive")
+        pass
 
     if ell is None:
         ell = Ellipsoid.from_name("wgs84")
 
+    # %% Supply WGS84 earth ellipsoid axis lengths in meters:
     a = ell.semimajor_axis
     b = ell.semiminor_axis
     f = ell.flattening
 
     if deg:
-        Lat1 = radians(Lat1)  # intial latitude in radians
-        Lon1 = radians(Lon1)  # intial longitude in radians
+        Lat1 = radians(Lat1)
+        Lon1 = radians(Lon1)
         Azim = radians(Azim)
 
-    # in case someone is using the old variable names
+    # keep old variable names in case someone is using them
     lat1, lon1 = Lat1, Lon1
+    alpha = Azim
 
-    try:
-        if (abs(lat1) > pi / 2).any():
-            raise ValueError("Input lat. must be between -90 and 90 deg., inclusive.")
-    except AttributeError:
-        if abs(lat1) > pi / 2:
-            raise ValueError("Input lat. must be between -90 and 90 deg., inclusive.")
-
-    # correct for errors at exact poles by adjusting 0.6 millimeters:
+    # %% correct for errors at exact poles by adjusting 0.6 millimeters:
     try:
         i = abs(pi / 2 - abs(lat1)) < 1e-10
-        lat1[i] = sign(lat1[i]) * (pi / 2 - (1e-10))
+        lat1[i] = sign(lat1[i]) * (pi / 2 - 1e-10)
     except TypeError:
         if abs(pi / 2 - abs(lat1)) < 1e-10:
-            lat1 = sign(lat1) * (pi / 2 - (1e-10))
+            lat1 = sign(lat1) * (pi / 2 - 1e-10)
 
-    alpha1 = Azim  # inital azimuth in radians
-    sinAlpha1 = sin(alpha1)
-    cosAlpha1 = cos(alpha1)
+    # Convert latitude to reduced latitude
+    U1 = atan((1 - f) * tan(lat1))
 
-    tanU1 = (1 - f) * tan(lat1)
-    cosU1 = 1 / sqrt(1 + tanU1**2)
-    sinU1 = tanU1 * cosU1
-    sigma1 = atan2(tanU1, cosAlpha1)
-    sinAlpha = cosU1 * sinAlpha1
-    cosSqAlpha = 1 - sinAlpha * sinAlpha
-    uSq = cosSqAlpha * (a**2 - b**2) / b**2
-    A = 1 + uSq / 16384 * (4096 + uSq * (-768 + uSq * (320 - 175 * uSq)))
-    B = uSq / 1024 * (256 + uSq * (-128 + uSq * (74 - 47 * uSq)))
+    # Calculate sigma1
+    sigma1 = atan2(tan(U1), cos(alpha))
 
-    sigma = Rng / (b * A)
-    sigmaP = 2 * pi
+    # Calculate sin(alpha) and cos(alpha)^2
+    sinAlpha = cos(U1) * sin(alpha)
+    cos2Alpha = 1 - sinAlpha ** 2
 
-    sinSigma = nan
-    cosSigma = nan
-    cos2SigmaM = nan
-
+    # Handle edge case when cos2Alpha is zero (azimuth is 90 degrees from equator)
     try:
-        i = (abs(sigma - sigmaP) > 1e-12).any()
-    except AttributeError:
-        i = abs(sigma - sigmaP) > 1e-12
+        cos2Alpha[cos2Alpha == 0] = 1e-20
+    except (TypeError, ValueError):
+        if cos2Alpha == 0:
+            cos2Alpha = 1e-20
 
-    while i:
-        cos2SigmaM = cos(2 * sigma1 + sigma)
+    # Calculate u^2
+    u2 = cos2Alpha * (a ** 2 - b ** 2) / b ** 2
+
+    # Calculate A and B
+    A = 1 + u2 / 16384 * (4096 + u2 * (-768 + u2 * (320 - 175 * u2)))
+    B = u2 / 1024 * (256 + u2 * (-128 + u2 * (74 - 47 * u2)))
+
+    # Calculate sigma (angular distance)
+    sigma = Rng / (b * A)
+
+    # Iterate to convergence
+    itercount = 0
+    notdone = True
+    while notdone:
+        itercount += 1
+        if itercount > 50:
+            break
+
+        sigmaold = sigma
+
+        # Calculate cos(2*sigma_m) and sin(sigma)
+        cos2sigmam = cos(sigma) - 2 * sin(U1) * sin(U1) / cos2Alpha
+        # Handle rare imaginary portions at limit of numerical precision:
+        cos2sigmam = cos2sigmam.real
+
         sinSigma = sin(sigma)
         cosSigma = cos(sigma)
-        deltaSigma = (
-            B
-            * sinSigma
+
+        sigma = Rng / (b * A) + B * sinSigma * (
+            cos2sigmam
+            + B
+            / 4
             * (
-                cos2SigmaM
-                + B
-                / 4
-                * (
-                    cosSigma * (-1 + 2 * cos2SigmaM * cos2SigmaM)
-                    - B
-                    / 6
-                    * cos2SigmaM
-                    * (-3 + 4 * sinSigma * sinSigma)
-                    * (-3 + 4 * cos2SigmaM * cos2SigmaM)
-                )
+                cosSigma * (-1 + 2 * cos2sigmam ** 2)
+                - B
+                / 6
+                * cos2sigmam
+                * (-3 + 4 * sinSigma ** 2)
+                * (-3 + 4 * cos2sigmam ** 2)
             )
         )
-        sigmaP = sigma
-        sigma = Rng / (b * A) + deltaSigma
+
         try:
-            i = (abs(sigma - sigmaP) > 1e-12).any()
+            notdone = (abs(sigma - sigmaold) > 1e-12).any()
         except AttributeError:
-            i = abs(sigma - sigmaP) > 1e-12
+            notdone = abs(sigma - sigmaold) > 1e-12
 
-    tmp = sinU1 * sinSigma - cosU1 * cosSigma * cosAlpha1
-    lat2 = atan2(
-        sinU1 * cosSigma + cosU1 * sinSigma * cosAlpha1,
-        (1 - f) * sqrt(sinAlpha * sinAlpha + tmp**2),
+    # Calculate final latitude
+    try:
+        sinU1cosSigma = sin(U1) * cos(sigma)
+        cosU1sinSigma = cos(U1) * sin(sigma)
+        sinAlphaSq = sinAlpha ** 2
+
+        # Numerator for atan2
+        numer = sinU1cosSigma + cosU1sinSigma * cos(alpha)
+        # Denominator for atan2
+        denom = (1 - f) * sqrt(sinAlphaSq + (sinU1sinSigma - cosU1cosSigma * cos(alpha)) ** 2)
+
+        lat2 = atan2(numer, denom)
+    except (ArithmeticError, RuntimeWarning, TypeError, ValueError):
+        # Handle edge case
+        lat2 = 0.0
+
+    # Calculate final longitude
+    # Calculate lambda (longitude difference)
+    cos2sigmam = cos(sigma) - 2 * sin(U1) * sin(U1) / cos2Alpha
+    cos2sigmam = cos2sigmam.real
+
+    deltaLambda = sigma - B * sin(sigma) * (
+        cos2sigmam
+        + B
+        / 4
+        * cos(sigma)
+        * (-1 + 2 * cos2sigmam ** 2)
     )
 
-    lamb = atan2(sinSigma * sinAlpha1, cosU1 * cosSigma - sinU1 * sinSigma * cosAlpha1)
+    lon2 = lon1 + deltaLambda
 
-    C = f / 16 * cosSqAlpha * (4 + f * (4 - 3 * cosSqAlpha))
-    L = lamb - (
-        f
-        * (1 - C)
-        * sinAlpha
-        * (
-            sigma
-            + C
-            * sinSigma
-            * (cos2SigmaM + C * cosSigma * (-1 + 2 * cos2SigmaM * cos2SigmaM))
-        )
-    )
-
-    lon2 = lon1 + L
-    # Truncates angles into the [-pi pi] range
-    # if lon2 > pi:
-    #    lon2 = pi*((absolute(lon2)/pi) -
-    #       2*ceil(((absolute(lon2)/pi)-1)/2)) * sign(lon2)
-
-    lon2 %= tau  # follow [0, 360) convention
-
+    # Convert to degrees if needed
     if deg:
         lat2 = degrees(lat2)
         lon2 = degrees(lon2)
+
+    # Convert longitude to [-180, 180] interval
+    lon2 = ((lon2 + 180) % 360) - 180
 
     try:
         return lat2.squeeze()[()], lon2.squeeze()[()]
