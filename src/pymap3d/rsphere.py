@@ -73,7 +73,7 @@ def authalic(ell: Ellipsoid | None = None) -> float:
         return ell.semimajor_axis
 
 
-def rectifying(ell: Ellipsoid | None = None) -> float:
+def rectifying(ell: (Ellipsoid | None)=None) ->float:
     """computes the radius of the sphere with equal meridional distances as the ellipsoid
 
     Parameters
@@ -86,13 +86,15 @@ def rectifying(ell: Ellipsoid | None = None) -> float:
     radius: float
         radius of sphere
     """
-
     if ell is None:
         ell = Ellipsoid.from_name("wgs84")
 
-    return ((ell.semimajor_axis ** (3 / 2) + ell.semiminor_axis ** (3 / 2)) / 2) ** (
-        2 / 3
-    )
+    e = ell.eccentricity
+    a = ell.semimajor_axis
+
+    # Rectifying radius using series expansion:
+    # R = a * (1 - e^2/3 - e^4/15 - 2e^6/105 - ...)
+    return a * (1 - e**2 / 3 - e**4 / 15 - 2 * e**6 / 105)
 
 
 def euler(
