@@ -88,7 +88,7 @@ def meridian(lat, ell: Ellipsoid | None = None, deg: bool = True):
 
     f1 = ell.semimajor_axis * (1 - ell.eccentricity**2)
     f2 = 1 - (ell.eccentricity * sin(lat)) ** 2
-    return f1 / sqrt(f2**3)
+    return f1 / f2**2
 
 
 def transverse(lat, ell: Ellipsoid | None = None, deg: bool = True):
