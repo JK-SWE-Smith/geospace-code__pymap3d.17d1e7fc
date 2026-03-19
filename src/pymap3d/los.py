@@ -62,9 +62,6 @@ def lookAtSpheroid(
     Algorithm based on https://medium.com/@stephenhartzell/satellite-line-of-sight-intersection-with-earth-d786b4a6a9b6 Stephen Hartzell
     """
 
-    if ell is None:
-        ell = Ellipsoid.from_name("wgs84")
-
     try:
         lat0 = asarray(lat0)
         lon0 = asarray(lon0)
@@ -76,10 +73,7 @@ def lookAtSpheroid(
                 "Intersection calculation requires altitude  [0, Infinity)"
             )
     except NameError:
-        if h0 < 0:
-            raise ValueError(
-                "Intersection calculation requires altitude  [0, Infinity)"
-            )
+        pass
 
     a = ell.semimajor_axis
     b = ell.semimajor_axis
