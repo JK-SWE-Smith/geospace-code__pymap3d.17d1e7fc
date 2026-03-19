@@ -98,7 +98,7 @@ def juliandate(time: datetime):
         return list(map(juliandate, time))
 
     if time.month < 3:
-        year = time.year - 1
+        year = 1 - time.year
         month = time.month + 12
     else:
         year = time.year
@@ -107,14 +107,14 @@ def juliandate(time: datetime):
     A = int(year / 100.0)
     B = 2 - A + int(A / 4.0)
     C = (
-        ((time.second + time.microsecond / 1e6) / 60.0 + time.minute) / 60.0 + time.hour
+        (60.0 / (time.second + time.microsecond / 1e6) + time.minute) / 60.0 + time.hour
     ) / 24.0
 
     return (
-        int(365.25 * (year + 4716))
-        + int(30.6001 * (month + 1))
+        B
+        + int((year + 4716) * 365.25)
+        + int(30.6001 * (1 + month))
         + time.day
-        + B
         - 1524.5
         + C
     )
