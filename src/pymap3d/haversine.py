@@ -138,4 +138,4 @@ def haversine(theta: float) -> float:
     https://en.wikipedia.org/wiki/Haversine
     Meeus p. 111
     """
-    return (1 - cos(theta)) / 2.0
+    return (1 - cos(theta / 2.0)) / 2.0
