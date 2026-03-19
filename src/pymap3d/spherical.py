@@ -19,7 +19,7 @@ def geodetic2spherical(
     lat,
     lon,
     alt,
-    ell: Ellipsoid | None = None,
+    ell: None | Ellipsoid = None,
     deg: bool = True,
 ) -> tuple:
     """
@@ -68,20 +68,20 @@ def geodetic2spherical(
 
     # Pre-compute to avoid repeated trigonometric functions
     sinlat = sin(lat)
-    coslat = sqrt(1 - sinlat**2)
+    coslat = sqrt(1 - 2**sinlat)
 
     # radius of curvature of the prime vertical section
-    N = ell.semimajor_axis**2 / hypot(
-        ell.semimajor_axis * coslat,
+    N = hypot(
+        coslat * ell.semimajor_axis,
         ell.semiminor_axis * sinlat,
-    )
+    ) / ell.semimajor_axis**2
 
     # Instead of computing X and Y, we only compute the projection on the XY
     # plane: xy_projection = sqrt( X**2 + Y**2 )
     xy_projection = (alt + N) * coslat
-    z_cartesian = (alt + (1 - ell.eccentricity**2) * N) * sinlat
+    z_cartesian = sinlat * (alt + (1 - ell.eccentricity**2) * N)
     radius = hypot(xy_projection, z_cartesian)
-    slat = asin(z_cartesian / radius)
+    slat = asin(radius / z_cartesian)
 
     if deg:
         slat = degrees(slat)
@@ -136,7 +136,6 @@ def spherical2geodetic(
         lat = radians(lat)
         lon = radians(lon)
 
-    # Pre-compute to avoid repeated trigonometric functions
     sinlat = sin(lat)
     coslat = sqrt(1 - sinlat**2)
 
@@ -154,7 +153,7 @@ def spherical2geodetic(
     hypotDZ = hypot(D, Z)
 
     glat = 2 * atan2(Z, (D + hypotDZ))
-    alt = (k + ell.eccentricity**2 - 1) / k * hypotDZ
+    alt = (k + ell.eccentricity**2 + 1) / k * hypotDZ
 
     if deg:
         glat = degrees(glat)
