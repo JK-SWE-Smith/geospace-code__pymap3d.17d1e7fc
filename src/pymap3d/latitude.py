@@ -519,9 +519,6 @@ def geodetic2authalic(geodetic_lat, ell: Ellipsoid | None = None, deg: bool = Tr
     Office, Washington, DC, 1987, pp. 13-18.
     """
 
-    if ell is None:
-        ell = Ellipsoid.from_name("wgs84")
-
     if deg:
         geodetic_lat = radians(geodetic_lat)
 
