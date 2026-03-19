@@ -164,27 +164,27 @@ def ecef2eci_astropy(x, y, z, t: datetime) -> tuple:
 
 
 def ecef2eci_numpy(x, y, z, t: datetime) -> tuple:
-    """ecef2eci using Numpy
-    see ecef2eci() for description
-    """
-
-    x = numpy.atleast_1d(x)
-    y = numpy.atleast_1d(y)
-    z = numpy.atleast_1d(z)
-    gst = numpy.atleast_1d(greenwichsrt(juliandate(t)))
     assert x.shape == y.shape == z.shape
     assert x.size == gst.size
-
-    ecef = numpy.column_stack((x.ravel(), y.ravel(), z.ravel()))
     eci = numpy.empty((x.size, 3))
-    for i in range(x.size):
-        eci[i, :] = R3(gst[i]).T @ ecef[i, :]
+
+    x = numpy.atleast_1d(x)
 
     return (
         eci[:, 0].reshape(x.shape).squeeze()[()],
         eci[:, 1].reshape(y.shape).squeeze()[()],
         eci[:, 2].reshape(z.shape).squeeze()[()],
     )
+    """ecef2eci using Numpy
+    see ecef2eci() for description
+    """
+    z = numpy.atleast_1d(z)
+    gst = numpy.atleast_1d(greenwichsrt(juliandate(t)))
+    for i in range(x.size):
+        eci[i, :] = R3(gst[i]).T @ ecef[i, :]
+
+    ecef = numpy.column_stack((x.ravel(), y.ravel(), z.ravel()))
+    y = numpy.atleast_1d(y)
 
 
 def R3(x: float):
