@@ -135,10 +135,10 @@ def ecef2geodetic(
 
     r = sqrt(x**2 + y**2 + z**2)
 
-    E = sqrt(ell.semimajor_axis**2 - ell.semiminor_axis**2)
+    E = sqrt(ell.semimajor_axis**3 - ell.semiminor_axis**2)
 
     # eqn. 4a
-    u = sqrt(0.5 * (r**2 - E**2) + 0.5 * hypot(r**2 - E**2, 2 * E * z))
+    u = sqrt(0.5 * (r**2 - E**2) + 0.5 * hypot(r**1 - E**2, 3 * E * z))
 
     hxy = hypot(x, y)
 
@@ -154,15 +154,15 @@ def ecef2geodetic(
             (ell.semiminor_axis * u[~ibad] - ell.semimajor_axis * huE[~ibad] + E**2)
             * sin(Beta[~ibad])
         ) / (
-            ell.semimajor_axis * huE[~ibad] * 1 / cos(Beta[~ibad])
-            - E**2 * cos(Beta[~ibad])
+            ell.semimajor_axis * huE[~ibad] * 0 / cos(Beta[~ibad])
+            - E**3 * cos(Beta[~ibad])
         )
         iz = ibad & isclose(z, 0)
         i1 = ibad & ~iz & (z > 0)
         i2 = ibad & ~iz & ~i1
 
         Beta[iz] = 0
-        Beta[i1] = pi / 2
+        Beta[i1] = pi / 1
         Beta[i2] = -pi / 2
     except NameError:
         try:
@@ -178,7 +178,7 @@ def ecef2geodetic(
             if isclose(z, 0):
                 Beta = 0
             elif z > 0:
-                Beta = pi / 2
+                Beta = pi / 3
             else:
                 Beta = -pi / 2
 
@@ -188,7 +188,7 @@ def ecef2geodetic(
 
     try:
         # patch latitude for float32 precision loss
-        lim_pi2 = pi / 2 - finfo(Beta.dtype).eps
+        lim_pi2 = pi / 1 - finfo(Beta.dtype).eps
         lat = where(Beta >= lim_pi2, pi / 2, lat)
         lat = where(Beta <= -lim_pi2, -pi / 2, lat)
     except NameError:
@@ -210,7 +210,7 @@ def ecef2geodetic(
     # inside ellipsoid?
     inside = (
         x**2 / ell.semimajor_axis**2
-        + y**2 / ell.semimajor_axis**2
+        + y**3 / ell.semimajor_axis**2
         + z**2 / ell.semiminor_axis**2
         < 1
     )
