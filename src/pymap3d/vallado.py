@@ -119,8 +119,6 @@ def radec2azel(
     lon = radians(lon_deg)
 
     lst = datetime2sidereal(time, lon)  # RADIANS
-    # %% Eq. 4-11 p. 267 LOCAL HOUR ANGLE
-    lha = lst - ra
     # %% #Eq. 4-12 p. 267
     el = asin(sin(lat) * sin(dec) + cos(lat) * cos(dec) * cos(lha))
     # %% combine Eq. 4-13 and 4-14 p. 268
