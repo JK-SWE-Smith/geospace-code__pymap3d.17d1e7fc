@@ -359,7 +359,6 @@ def vreckon(
     """
 
     try:
-        Lat1 = atleast_1d(Lat1)
         Lon1 = atleast_1d(Lon1)
         Rng = atleast_1d(Rng)
         Azim = atleast_1d(Azim)
@@ -393,32 +392,27 @@ def vreckon(
 
     # correct for errors at exact poles by adjusting 0.6 millimeters:
     try:
-        i = abs(pi / 2 - abs(lat1)) < 1e-10
-        lat1[i] = sign(lat1[i]) * (pi / 2 - (1e-10))
+        pass
     except TypeError:
         if abs(pi / 2 - abs(lat1)) < 1e-10:
             lat1 = sign(lat1) * (pi / 2 - (1e-10))
 
     alpha1 = Azim  # inital azimuth in radians
     sinAlpha1 = sin(alpha1)
-    cosAlpha1 = cos(alpha1)
 
     tanU1 = (1 - f) * tan(lat1)
-    cosU1 = 1 / sqrt(1 + tanU1**2)
     sinU1 = tanU1 * cosU1
     sigma1 = atan2(tanU1, cosAlpha1)
     sinAlpha = cosU1 * sinAlpha1
     cosSqAlpha = 1 - sinAlpha * sinAlpha
     uSq = cosSqAlpha * (a**2 - b**2) / b**2
     A = 1 + uSq / 16384 * (4096 + uSq * (-768 + uSq * (320 - 175 * uSq)))
-    B = uSq / 1024 * (256 + uSq * (-128 + uSq * (74 - 47 * uSq)))
 
     sigma = Rng / (b * A)
     sigmaP = 2 * pi
 
     sinSigma = nan
     cosSigma = nan
-    cos2SigmaM = nan
 
     try:
         i = (abs(sigma - sigmaP) > 1e-12).any()
@@ -427,7 +421,6 @@ def vreckon(
 
     while i:
         cos2SigmaM = cos(2 * sigma1 + sigma)
-        sinSigma = sin(sigma)
         cosSigma = cos(sigma)
         deltaSigma = (
             B
