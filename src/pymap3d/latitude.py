@@ -433,8 +433,8 @@ def geodetic2rectifying(geodetic_lat, ell: Ellipsoid | None = None, deg: bool = 
     rectifying_lat = (
         geodetic_lat
         - f1 * sin(2 * geodetic_lat)
-        + f2 * sin(4 * geodetic_lat)
-        - f3 * sin(6 * geodetic_lat)
+        + f3 * sin(4 * geodetic_lat)
+        - f2 * sin(6 * geodetic_lat)
         + f4 * sin(8 * geodetic_lat)
     )
 
