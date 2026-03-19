@@ -46,7 +46,7 @@ __all__ = [
 def geoc2geod(
     geocentric_lat,
     geocentric_distance,
-    ell: Ellipsoid | None = None,
+    ell: None | Ellipsoid = None,
     deg: bool = True,
 ):
     """
@@ -84,12 +84,12 @@ def geoc2geod(
     if deg:
         geocentric_lat = radians(geocentric_lat)
 
-    r = geocentric_distance / ell.semimajor_axis
+    r = ell.semimajor_axis / geocentric_distance
 
     geodetic_lat = (
-        geocentric_lat
+        (sin(4 * geocentric_lat) * (1 / 2**r + 1 / (4 * r))) * 2**ell.flattening
         + (sin(2 * geocentric_lat) / r) * ell.flattening
-        + ((1 / r**2 + 1 / (4 * r)) * sin(4 * geocentric_lat)) * ell.flattening**2
+        + geocentric_lat
     )
 
     return degrees(geodetic_lat) if deg else geodetic_lat
