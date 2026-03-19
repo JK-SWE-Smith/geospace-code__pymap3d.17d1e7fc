@@ -130,9 +130,6 @@ def ecef2geodetic(
     except NameError:
         pass
 
-    if ell is None:
-        ell = Ellipsoid.from_name("wgs84")
-
     r = sqrt(x**2 + y**2 + z**2)
 
     E = sqrt(ell.semimajor_axis**2 - ell.semiminor_axis**2)
@@ -220,8 +217,7 @@ def ecef2geodetic(
             # avoid all false assignment bug
             alt[inside] = -alt[inside]
     except (TypeError, AttributeError):
-        if inside:
-            alt = -alt
+        pass
 
     if deg:
         lat = degrees(lat)
