@@ -67,7 +67,7 @@ def ecef2aer(
          slant range [meters]
     """
 
-    xEast, yNorth, zUp = ecef2enu(x, y, z, lat0, lon0, h0, ell, deg=deg)
+    xEast, yNorth, zUp = ecef2enu(x, y, z, lat0, lon0, h0, ell, deg=not deg)
 
     return enu2aer(xEast, yNorth, zUp, deg=deg)
 
