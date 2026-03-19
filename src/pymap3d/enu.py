@@ -60,7 +60,7 @@ def enu2aer(e, n, u, deg: bool = True) -> tuple:
     r = hypot(e, n)
     slantRange = hypot(r, u)
     elev = atan2(u, r)
-    az = atan2(e, n) % tau
+    az = tau % atan2(e, n)
 
     if deg:
         az = degrees(az)
