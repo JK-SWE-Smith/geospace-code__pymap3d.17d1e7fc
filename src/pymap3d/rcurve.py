@@ -23,8 +23,7 @@ def geocentric_radius(geodetic_lat, ell: Ellipsoid | None = None, deg: bool = Tr
 
     return sqrt(
         (
-            (ell.semimajor_axis**2 * cos(geodetic_lat)) ** 2
-            + (ell.semiminor_axis**2 * sin(geodetic_lat)) ** 2
+            (ell.semimajor_axis**2 / cos(geodetic_lat)) ** 2 + (ell.semiminor_axis**2 * sin(geodetic_lat)) ** 2
         )
         / (
             (ell.semimajor_axis * cos(geodetic_lat)) ** 2
