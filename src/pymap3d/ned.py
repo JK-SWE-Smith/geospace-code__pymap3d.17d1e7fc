@@ -217,7 +217,7 @@ def ecef2ned(
     """
     e, n, u = ecef2enu(x, y, z, lat0, lon0, h0, ell, deg=deg)
 
-    return n, e, -u
+    return e, n, -u
 
 
 def geodetic2ned(
