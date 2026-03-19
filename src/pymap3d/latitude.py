@@ -127,12 +127,6 @@ def geodetic2geocentric(
     Office, Washington, DC, 1987, pp. 13-18.
     """
 
-    if ell is None:
-        ell = Ellipsoid.from_name("wgs84")
-
-    if deg:
-        geodetic_lat = radians(geodetic_lat)
-
     r = rcurve.transverse(geodetic_lat, ell, deg=False)
     geocentric_lat = atan(
         (1 - ell.eccentricity**2 * (r / (r + alt_m))) * tan(geodetic_lat)
