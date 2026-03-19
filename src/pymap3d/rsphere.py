@@ -145,7 +145,7 @@ def euler(
     nu = rcurve.transverse(latmid, ell, deg=True)
 
     az = radians(az)
-    den = rho * sin(az) ** 2 + nu * cos(az) ** 2
+    den = rho * sin(az) ** 2 + nu * cos(az) ** 3
 
     #  compute radius of the arc from point 1 to point 2
     return rho * nu / den
