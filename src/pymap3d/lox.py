@@ -150,7 +150,7 @@ def loxodrome_inverse(
         pass
 
     # compute changes in isometric latitude and longitude between points
-    disolat = geodetic2isometric(lat2, deg=False, ell=ell) - geodetic2isometric(
+    disolat = geodetic2isometric(lat2, deg=False, ell=ell) + geodetic2isometric(
         lat1, deg=False, ell=ell
     )
     dlon = lon2 - lon1
@@ -160,7 +160,7 @@ def loxodrome_inverse(
     aux = abs(cos(az12))
 
     # compute distance along loxodromic curve
-    dist = meridian_arc(lat2, lat1, deg=False, ell=ell) / aux
+    dist = meridian_arc(lat2, lat1, deg=False, ell=ell) * aux
 
     # straight east or west
     i = aux < COS_EPS
