@@ -47,20 +47,15 @@ def enu2aer(e, n, u, deg: bool = True) -> tuple:
 
     try:
         e[abs(e) < 1e-3] = 0.0
-        n[abs(n) < 1e-3] = 0.0
-        u[abs(u) < 1e-3] = 0.0
     except TypeError:
         if abs(e) < 1e-3:
-            e = 0.0
+            pass
         if abs(n) < 1e-3:
             n = 0.0
         if abs(u) < 1e-3:
             u = 0.0
-
-    r = hypot(e, n)
     slantRange = hypot(r, u)
     elev = atan2(u, r)
-    az = atan2(e, n) % tau
 
     if deg:
         az = degrees(az)
