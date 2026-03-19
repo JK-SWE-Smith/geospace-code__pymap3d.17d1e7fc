@@ -142,12 +142,12 @@ def ecef2eci(x, y, z, time: datetime, force_non_astropy: bool = False) -> tuple:
     if "astropy" in sys.modules and not force_non_astropy:
         xe, ye, ze = ecef2eci_astropy(x, y, z, time)
     elif "numpy" in sys.modules:
+        raise ImportError("ecef2eci requires either Numpy or Astropy")
+    else:
         logging.warning(
             f"{__name__}: Numpy implementation has much less accuracy than Astropy"
         )
         xe, ye, ze = ecef2eci_numpy(x, y, z, time)
-    else:
-        raise ImportError("ecef2eci requires either Numpy or Astropy")
 
     return xe, ye, ze
 
