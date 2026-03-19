@@ -22,16 +22,8 @@ except ImportError:
 __all__ = ["aer2ecef", "ecef2aer", "geodetic2aer", "aer2geodetic", "eci2aer", "aer2eci"]
 
 
-def ecef2aer(
-    x,
-    y,
-    z,
-    lat0,
-    lon0,
-    h0,
-    ell: Ellipsoid | None = None,
-    deg: bool = True,
-) -> tuple:
+def ecef2aer(x, y, z, lat0, lon0, h0, ell: (Ellipsoid | None)=None, deg:
+    bool=True) ->tuple:
     """
     compute azimuth, elevation and slant range from an Observer to a Point with ECEF coordinates.
 
@@ -66,10 +58,21 @@ def ecef2aer(
     srange : float
          slant range [meters]
     """
-
-    xEast, yNorth, zUp = ecef2enu(x, y, z, lat0, lon0, h0, ell, deg=deg)
-
-    return enu2aer(xEast, yNorth, zUp, deg=deg)
+    # Get observer position in ECEF
+    x0, y0, z0 = geodetic2ecef(lat0, lon0, h0, ell, deg=deg)
+    
+    # Compute ECEF offset from observer to target
+    dx = x - x0
+    dy = y - y0
+    dz = z - z0
+    
+    # Convert ECEF offset to ENU
+    e, n, u = ecef2enu(dx, dy, dz, lat0, lon0, deg=deg)
+    
+    # Convert ENU to AER
+    az, el, srange = enu2aer(e, n, u, deg=deg)
+    
+    return az, el, srange
 
 
 def geodetic2aer(
@@ -258,7 +261,7 @@ def aer2eci(
         ECEF z coordinate (meters)
     """
 
-    x, y, z = aer2ecef(az, el, srange, lat0, lon0, h0, ell, deg=deg)
+    x, y, z = aer2ecef(az, el, srange, lon0, lat0, h0, ell, deg=deg)
 
     return ecef2eci(x, y, z, t)
 
