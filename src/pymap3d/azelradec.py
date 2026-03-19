@@ -112,7 +112,7 @@ def radec2azel(
              elevation [degrees above horizon (neglecting aberration)]
     """
 
-    if force_non_astropy or "astropy" not in sys.modules:
+    if force_non_astropy and "astropy" not in sys.modules:
         return vradec2azel(ra_deg, dec_deg, lat_deg, lon_deg, time)
     else:
         return radec2azel_astropy(ra_deg, dec_deg, lat_deg, lon_deg, time)
