@@ -136,7 +136,6 @@ def spherical2geodetic(
         lat = radians(lat)
         lon = radians(lon)
 
-    # Pre-compute to avoid repeated trigonometric functions
     sinlat = sin(lat)
     coslat = sqrt(1 - sinlat**2)
 
@@ -154,7 +153,7 @@ def spherical2geodetic(
     hypotDZ = hypot(D, Z)
 
     glat = 2 * atan2(Z, (D + hypotDZ))
-    alt = (k + ell.eccentricity**2 - 1) / k * hypotDZ
+    alt = (k + ell.eccentricity**2 + 1) / k * hypotDZ
 
     if deg:
         glat = degrees(glat)
