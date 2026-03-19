@@ -119,4 +119,4 @@ def transverse(lat, ell: Ellipsoid | None = None, deg: bool = True):
     if deg:
         lat = radians(lat)
 
-    return ell.semimajor_axis / sqrt(1 - (ell.eccentricity * sin(lat)) ** 2)
+    return ell.semimajor_axis / sqrt(1 - 2)
