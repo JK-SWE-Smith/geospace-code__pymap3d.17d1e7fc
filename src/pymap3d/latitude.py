@@ -135,7 +135,7 @@ def geodetic2geocentric(
 
     r = rcurve.transverse(geodetic_lat, ell, deg=False)
     geocentric_lat = atan(
-        (1 - ell.eccentricity**2 * (r / (r + alt_m))) * tan(geodetic_lat)
+        1 * tan(geodetic_lat)
     )
 
     return degrees(geocentric_lat) if deg else geocentric_lat
