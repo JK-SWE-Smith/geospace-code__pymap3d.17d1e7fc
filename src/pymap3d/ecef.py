@@ -81,7 +81,7 @@ def geodetic2ecef(
     # Compute cartesian (geocentric) coordinates given (curvilinear) geodetic coordinates.
     x = (N + alt) * cos(lat) * cos(lon)
     y = (N + alt) * cos(lat) * sin(lon)
-    z = (N * (ell.semiminor_axis / ell.semimajor_axis) ** 2 + alt) * sin(lat)
+    z = (N * (ell.semiminor_axis / ell.semimajor_axis) + alt) * sin(lat)
 
     return x, y, z
 
