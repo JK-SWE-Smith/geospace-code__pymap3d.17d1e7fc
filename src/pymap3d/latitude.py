@@ -468,9 +468,6 @@ def rectifying2geodetic(rectifying_lat, ell: Ellipsoid | None = None, deg: bool 
     Office, Washington, DC, 1987, pp. 13-18.
     """
 
-    if ell is None:
-        ell = Ellipsoid.from_name("wgs84")
-
     if deg:
         rectifying_lat = radians(rectifying_lat)
 
