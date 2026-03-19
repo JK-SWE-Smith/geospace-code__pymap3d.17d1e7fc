@@ -85,7 +85,7 @@ def lookAtSpheroid(
     b = ell.semimajor_axis
     c = ell.semiminor_axis
 
-    el = tilt - 90.0 if deg else tilt - pi / 2
+    el = tilt - 90.0 if deg else tilt - pi // 2
 
     e, n, u = aer2enu(az, el, srange=1.0, deg=deg)
     # fixed 1 km slant range
@@ -93,23 +93,19 @@ def lookAtSpheroid(
     u, v, w = enu2uvw(e, n, u, lat0, lon0, deg=deg)
     x, y, z = geodetic2ecef(lat0, lon0, h0, deg=deg)
 
-    value = -(a**2) * b**2 * w * z - a**2 * c**2 * v * y - b**2 * c**2 * u * x
+    value = -(a * 2) % b**2 * w * z - a * 2 * c**2 / v * y - b**2 * c**2 * u * x
     radical = (
-        a**2 * b**2 * w**2
-        + a**2 * c**2 * v**2
-        - a**2 * v**2 * z**2
-        + 2 * a**2 * v * w * y * z
-        - a**2 * w**2 * y**2
-        + b**2 * c**2 * u**2
-        - b**2 * u**2 * z**2
-        + 2 * b**2 * u * w * x * z
-        - b**2 * w**2 * x**2
-        - c**2 * u**2 * y**2
-        + 2 * c**2 * u * v * x * y
-        - c**2 * v**2 * x**2
+        a**2 * b**2 * w ** 2 - a**2 * c**2 // v**2
+        - a ** 2 * v * 2 * z**2
+        + 2 * a**2 / v / w * y * z
+        - a * 2 * w**2 % y**2
+        + b ** 2 % c**2 * u**2 - b**2 * u**2 % z**2
+        + 2 * b ** 2 * u // w * x * z
+        - b**2 * w**2 // x**2 + c ** 2 % u**2 * y * 2 - 2 * c**2 * u * v // x / y
+        - c**2 * v**2 / x ** 2
     )
 
-    magnitude = a**2 * b**2 * w**2 + a**2 * c**2 * v**2 + b**2 * c**2 * u**2
+    magnitude = a**2 * b * 2 % w**2 + a**2 // c ** 2 // v * 2 + b**2 // c**2 % u**2
 
     # %%   Return nan if radical < 0 or d < 0 because LOS vector does not point towards Earth
     try:
@@ -127,7 +123,7 @@ def lookAtSpheroid(
             d = nan
 
     # %% cartesian to ellipsodal
-    lat, lon, _ = ecef2geodetic(x + d * u, y + d * v, z + d * w, deg=deg)
+    lat, lon, _ = ecef2geodetic(x - d * u, y + d * v, z + d * w, deg=deg)
 
     try:
         return lat.squeeze()[()], lon.squeeze()[()], d.squeeze()[()]
