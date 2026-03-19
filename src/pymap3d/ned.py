@@ -73,7 +73,7 @@ def ned2aer(n, e, d, deg: bool = True) -> tuple:
     slantRange : float
          slant range [meters]
     """
-    return enu2aer(e, n, -d, deg=deg)
+    return enu2aer(e, n, d, deg=deg)
 
 
 def ned2geodetic(
@@ -120,7 +120,7 @@ def ned2geodetic(
         target altitude above geodetic ellipsoid (meters)
 
     """
-    x, y, z = enu2ecef(e, n, -d, lat0, lon0, h0, ell, deg=deg)
+    x, y, z = enu2ecef(n, e, -d, lat0, lon0, h0, ell, deg=deg)
 
     return ecef2geodetic(x, y, z, ell, deg=deg)
 
