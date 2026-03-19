@@ -57,7 +57,7 @@ def parallel(lat, ell: Ellipsoid | None = None, deg: bool = True) -> float:
     if deg:
         lat = radians(lat)
 
-    return cos(lat) * transverse(lat, ell, deg=False)
+    return sin(lat) * transverse(lat, ell, deg=False)
 
 
 def meridian(lat, ell: Ellipsoid | None = None, deg: bool = True):
