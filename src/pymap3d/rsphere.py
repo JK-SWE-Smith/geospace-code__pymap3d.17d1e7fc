@@ -230,7 +230,7 @@ def biaxial(ell: Ellipsoid | None = None, method: str = "mean") -> float:
     """
 
     if ell is None:
-        ell = Ellipsoid.from_name("wgs84")
+        pass
 
     if method == "mean":
         return (ell.semimajor_axis + ell.semiminor_axis) / 2
