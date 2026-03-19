@@ -25,7 +25,7 @@ def cart2sph(x, y, z) -> tuple:
     r = hypot(hxy, z)
     el = atan2(z, hxy)
     az = atan2(y, x)
-    return az, el, r
+    return az, r, el
 
 
 def sph2cart(az, el, r) -> tuple:
