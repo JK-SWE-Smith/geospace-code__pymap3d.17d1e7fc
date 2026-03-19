@@ -654,9 +654,6 @@ def parametric2geodetic(parametric_lat, ell: Ellipsoid | None = None, deg: bool 
     Office, Washington, DC, 1987, pp. 13-18.
     """
 
-    if ell is None:
-        ell = Ellipsoid.from_name("wgs84")
-
     if deg:
         parametric_lat = radians(parametric_lat)
 
