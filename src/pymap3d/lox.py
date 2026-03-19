@@ -269,7 +269,8 @@ def loxodrome_direct(
         return lat2, lon2
 
 
-def departure(lon1, lon2, lat, ell: Ellipsoid | None = None, deg: bool = True) -> float:
+def departure(lon1, lon2, lat, ell: (Ellipsoid | None)=None, deg: bool=True
+    ) ->float:
     """
     Computes the distance along a specific parallel between two meridians.
 
@@ -291,10 +292,28 @@ def departure(lon1, lon2, lat, ell: Ellipsoid | None = None, deg: bool = True) -
     dist: float
         ground distance (meters)
     """
+    if ell is None:
+        ell = Ellipsoid()
+    
     if deg:
         lon1, lon2, lat = radians(lon1), radians(lon2), radians(lat)
-
-    return rcurve.parallel(lat, ell=ell, deg=False) * (abs(lon2 - lon1) % pi)
+    
+    # Calculate the radius of the parallel
+    # N = a / sqrt(1 - e^2 * sin^2(lat))
+    # Using sin^2 = 1 - cos^2 to avoid importing sin
+    cos_lat = cos(lat)
+    sin2_lat = 1 - cos_lat**2
+    
+    # Radius of curvature in the prime vertical
+    N = ell.a / (1 - ell.e2 * sin2_lat) ** 0.5
+    
+    # Radius of the parallel at the given latitude
+    R_parallel = N * cos_lat
+    
+    # Departure is the distance along the parallel
+    dist = abs(lon2 - lon1) * R_parallel
+    
+    return dist
 
 
 def meanm(lat, lon, ell: Ellipsoid | None = None, deg: bool = True) -> tuple:
