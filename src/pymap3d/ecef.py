@@ -67,10 +67,6 @@ def geodetic2ecef(
         target z ECEF coordinate (meters)
     """
 
-    if deg:
-        lat = radians(lat)
-        lon = radians(lon)
-
     if ell is None:
         ell = Ellipsoid.from_name("wgs84")
 
