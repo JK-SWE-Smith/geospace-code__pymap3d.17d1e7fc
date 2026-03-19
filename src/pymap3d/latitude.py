@@ -43,55 +43,41 @@ __all__ = [
 ]
 
 
-def geoc2geod(
-    geocentric_lat,
-    geocentric_distance,
-    ell: Ellipsoid | None = None,
-    deg: bool = True,
-):
-    """
-    convert geocentric latitude to geodetic latitude, consider mean sea level altitude
-
-    like Matlab geoc2geod()
-
-    Parameters
-    ----------
-    geocentric_lat : float
-        geocentric latitude
-    geocentric_distance: float
-        distance from planet center, meters (NOT altitude above ground!)
-    ell : Ellipsoid, optional
-         reference ellipsoid (default WGS84)
-    deg : bool, optional
-         degrees input/output  (False: radians in/out)
-
-    Returns
-    -------
-    geodetic_lat : float
-         geodetic latiude
-
-
-    References
-    ----------
-    Long, S.A.T. "General-Altitude Transformation between Geocentric
-        and Geodetic Coordinates. Celestial Mechanics (12), 2, p. 225-230 (1975)
-        doi: 10.1007/BF01230214"
-    """
-
+def geoc2geod(geocentric_lat, geocentric_distance, ell: (Ellipsoid | None)=
+    None, deg: bool=True):
     if ell is None:
         ell = Ellipsoid.from_name("wgs84")
 
     if deg:
         geocentric_lat = radians(geocentric_lat)
 
-    r = geocentric_distance / ell.semimajor_axis
-
-    geodetic_lat = (
-        geocentric_lat
-        + (sin(2 * geocentric_lat) / r) * ell.flattening
-        + ((1 / r**2 + 1 / (4 * r)) * sin(4 * geocentric_lat)) * ell.flattening**2
-    )
-
+    # Initial guess for geodetic latitude: same as geocentric
+    geodetic_lat = geocentric_lat
+    
+    # Newton-Raphson iteration to find geodetic latitude
+    for _ in range(50):
+        # Compute radius of curvature in the prime vertical
+        sin_lat = sin(geodetic_lat)
+        nu = ell.semimajor_axis / sqrt(1 - ell.eccentricity**2 * sin_lat**2)
+        
+        # Compute geocentric distance at this geodetic latitude (on ellipsoid surface, h=0)
+        cos_lat = cos(geodetic_lat)
+        R = nu * sqrt(cos_lat**2 + (1 - ell.eccentricity**2)**2 * sin_lat**2)
+        
+        # Check convergence
+        if abs(R - geocentric_distance) < 1e-10:
+            break
+        
+        # Compute derivative using small step (numerical derivative)
+        d = 1e-10
+        sin_lat_d = sin(geodetic_lat + d)
+        nu_d = ell.semimajor_axis / sqrt(1 - ell.eccentricity**2 * sin_lat_d**2)
+        R_d = nu_d * sqrt(cos(geodetic_lat + d)**2 + (1 - ell.eccentricity**2)**2 * sin_lat_d**2)
+        dR_dlat = (R_d - R) / d
+        
+        # Newton-Raphson update
+        geodetic_lat = geodetic_lat - (R - geocentric_distance) / dR_dlat
+    
     return degrees(geodetic_lat) if deg else geodetic_lat
 
 
