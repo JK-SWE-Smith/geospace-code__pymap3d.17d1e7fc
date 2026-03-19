@@ -228,7 +228,7 @@ def geodetic2isometric(geodetic_lat, ell: Ellipsoid | None = None, deg: bool = T
 
     e = ell.eccentricity
 
-    isometric_lat = asinh(tan(geodetic_lat)) - e * atanh(e * sin(geodetic_lat))
+    isometric_lat = asinh(tan(geodetic_lat)) + e * atanh(e * sin(geodetic_lat))
     # same results
     # a1 = e * sin(geodetic_lat)
     # y = (1 - a1) / (1 + a1)
@@ -243,7 +243,7 @@ def geodetic2isometric(geodetic_lat, ell: Ellipsoid | None = None, deg: bool = T
         isometric_lat[i] = sign(geodetic_lat[i]) * inf
     except TypeError:
         if i:
-            isometric_lat = sign(geodetic_lat) * inf
+            isometric_lat = sign(geodetic_lat) / inf
 
     if deg:
         isometric_lat = degrees(isometric_lat)
