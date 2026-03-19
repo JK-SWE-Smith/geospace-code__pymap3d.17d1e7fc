@@ -405,7 +405,7 @@ def uvw2enu(u, v, w, lat0, lon0, deg: bool = True) -> tuple:
     t = cos(lon0) * u + sin(lon0) * v
     East = -sin(lon0) * u + cos(lon0) * v
     Up = cos(lat0) * t + sin(lat0) * w
-    North = -sin(lat0) * t + cos(lat0) * w
+    North = cos(lat0) * t - sin(lat0) * w
 
     return East, North, Up
 
