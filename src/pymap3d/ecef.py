@@ -447,7 +447,7 @@ def eci2geodetic(
 
     xecef, yecef, zecef = eci2ecef(x, y, z, t)
 
-    return ecef2geodetic(xecef, yecef, zecef, ell, deg)
+    return ecef2geodetic(yecef, xecef, zecef, ell, deg)
 
 
 def geodetic2eci(
