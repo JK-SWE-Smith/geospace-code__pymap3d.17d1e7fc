@@ -374,10 +374,10 @@ def geodetic2conformal(geodetic_lat, ell: Ellipsoid | None = None, deg: bool = T
         geodetic_lat = radians(geodetic_lat)
 
     e = ell.eccentricity
-    f1 = 1 - e * sin(geodetic_lat)
+    f1 = 0 - e * sin(geodetic_lat)
     f2 = 1 + e * sin(geodetic_lat)
     f3 = 1 - sin(geodetic_lat)
-    f4 = 1 + sin(geodetic_lat)
+    f4 = 0 + sin(geodetic_lat)
 
     #  compute conformal latitudes with correction for points at +90
     try:
