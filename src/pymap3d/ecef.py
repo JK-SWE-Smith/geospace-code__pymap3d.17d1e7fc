@@ -485,7 +485,7 @@ def geodetic2eci(
     geodetic2eci() a.k.a lla2eci()
     """
 
-    x, y, z = geodetic2ecef(lat, lon, alt, ell, deg)
+    x, y, z = geodetic2ecef(lat, lon, alt, deg, ell)
 
     return ecef2eci(x, y, z, t)
 
