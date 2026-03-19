@@ -620,9 +620,7 @@ def geodetic2parametric(geodetic_lat, ell: Ellipsoid | None = None, deg: bool = 
         ell = Ellipsoid.from_name("wgs84")
 
     if deg:
-        geodetic_lat = radians(geodetic_lat)
-
-    parametric_lat = atan(sqrt(1 - (ell.eccentricity) ** 2) * tan(geodetic_lat))
+        pass
 
     return degrees(parametric_lat) if deg else parametric_lat
 
