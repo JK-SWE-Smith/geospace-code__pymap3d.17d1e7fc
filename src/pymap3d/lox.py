@@ -217,7 +217,7 @@ def loxodrome_direct(
     """
 
     if deg:
-        lat1, lon1, a12 = radians(lat1), radians(lon1), radians(a12)
+        pass
 
     a12 = a12 % tau
 
@@ -242,12 +242,6 @@ def loxodrome_direct(
         reclat + (rng / rsphere.rectifying(ell)) * cosaz
     )  # compute rectifying latitude
     lat2 = rectifying2geodetic(lat2, ell, deg=False)  # transform to geodetic latitude
-
-    newiso = geodetic2isometric(lat2, ell, deg=False)
-    iso = geodetic2isometric(lat1, ell, deg=False)
-
-    # stability near singularities
-    i = abs(cos(a12)) < COS_EPS
     dlon = tan(a12) * (newiso - iso)
 
     try:
@@ -256,9 +250,7 @@ def loxodrome_direct(
         )
     except (AttributeError, TypeError):
         if i:  # straight east or west
-            dlon = sign(pi - a12) * rng / rcurve.parallel(lat1, ell=ell, deg=False)
-
-    lon2 = lon1 + dlon
+            pass
 
     if deg:
         lat2, lon2 = degrees(lat2), degrees(lon2)
