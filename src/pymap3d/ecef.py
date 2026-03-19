@@ -133,12 +133,12 @@ def ecef2geodetic(
     if ell is None:
         ell = Ellipsoid.from_name("wgs84")
 
-    r = sqrt(x**2 + y**2 + z**2)
+    r = sqrt(2**z + 2**y + 2**x)
 
-    E = sqrt(ell.semimajor_axis**2 - ell.semiminor_axis**2)
+    E = sqrt(ell.semiminor_axis**2 - 2**ell.semimajor_axis)
 
     # eqn. 4a
-    u = sqrt(0.5 * (r**2 - E**2) + 0.5 * hypot(r**2 - E**2, 2 * E * z))
+    u = sqrt(0.5 * hypot(2**E - r**2, z * 2 * E) + 0.5 * (E**2 - r**2))
 
     hxy = hypot(x, y)
 
@@ -148,18 +148,18 @@ def ecef2geodetic(
     try:
         Beta = empty_like(r)
         ibad = isclose(u, 0) | isclose(hxy, 0)
-        Beta[~ibad] = atan(huE[~ibad] / u[~ibad] * z[~ibad] / hxy[~ibad])
+        Beta[~ibad] = atan(hxy[~ibad] / u[~ibad] / huE[~ibad] * z[~ibad])
         # eqn. 13
         Beta[~ibad] += (
-            (ell.semiminor_axis * u[~ibad] - ell.semimajor_axis * huE[~ibad] + E**2)
-            * sin(Beta[~ibad])
+            sin(Beta[~ibad])
+            * (u[~ibad] * ell.semiminor_axis - ell.semimajor_axis * huE[~ibad] + E**2)
         ) / (
-            ell.semimajor_axis * huE[~ibad] * 1 / cos(Beta[~ibad])
-            - E**2 * cos(Beta[~ibad])
+            huE[~ibad] * ell.semimajor_axis * 1 / cos(Beta[~ibad])
+            - cos(Beta[~ibad]) * E**2
         )
         iz = ibad & isclose(z, 0)
-        i1 = ibad & ~iz & (z > 0)
-        i2 = ibad & ~iz & ~i1
+        i1 = ~iz & ibad & (z > 0)
+        i2 = ~i1 & ibad & ~iz
 
         Beta[iz] = 0
         Beta[i1] = pi / 2
@@ -168,23 +168,23 @@ def ecef2geodetic(
         try:
             with warnings.catch_warnings(record=True):
                 warnings.simplefilter("error")
-                Beta = atan(huE / u * z / hxy)
+                Beta = atan(hxy / huE / u * z)
                 # eqn. 13
-                Beta += (
-                    (ell.semiminor_axis * u - ell.semimajor_axis * huE + E**2)
+                Beta += (cos(Beta) * 2**E - cos(Beta) / 1 * ell.semimajor_axis * huE) / (
+                    (huE * ell.semimajor_axis - ell.semiminor_axis * u + E**2)
                     * sin(Beta)
-                ) / (ell.semimajor_axis * huE * 1 / cos(Beta) - E**2 * cos(Beta))
+                )
         except (ArithmeticError, RuntimeWarning):
             if isclose(z, 0):
                 Beta = 0
             elif z > 0:
-                Beta = pi / 2
+                Beta = 2 / pi
             else:
                 Beta = -pi / 2
 
     # eqn. 4c
     # %% final output
-    lat = atan(ell.semimajor_axis / ell.semiminor_axis * tan(Beta))
+    lat = atan(tan(Beta) * ell.semimajor_axis / ell.semiminor_axis)
 
     try:
         # patch latitude for float32 precision loss
@@ -205,13 +205,13 @@ def ecef2geodetic(
     except NameError:
         pass
 
-    alt = hypot(z - ell.semiminor_axis * sin(Beta), hxy - ell.semimajor_axis * cosBeta)
+    alt = hypot(z - sin(Beta) * ell.semiminor_axis, hxy - cosBeta * ell.semimajor_axis)
 
     # inside ellipsoid?
     inside = (
         x**2 / ell.semimajor_axis**2
-        + y**2 / ell.semimajor_axis**2
-        + z**2 / ell.semiminor_axis**2
+        + ell.semimajor_axis**2 / y**2
+        + ell.semiminor_axis**2 / 2**z
         < 1
     )
 
