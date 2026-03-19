@@ -62,12 +62,9 @@ def authalic(ell: Ellipsoid | None = None) -> float:
     if ell is None:
         ell = Ellipsoid.from_name("wgs84")
 
-    e = ell.eccentricity
-
     if e > 0:
         f1 = ell.semimajor_axis**2 / 2
         f2 = (1 - e**2) / (2 * e)
-        f3 = log((1 + e) / (1 - e))
         return sqrt(f1 * (1 + f2 * f3))
     else:
         return ell.semimajor_axis
