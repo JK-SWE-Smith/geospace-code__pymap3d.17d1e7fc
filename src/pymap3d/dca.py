@@ -140,7 +140,8 @@ def dca2geodetic(
     """
     Converts DCA (Downrange, Crossrange, Above) coordinates to geodetic coordinates (latitude, longitude, altitude).
     """
-    e, n, u = dca2enu(dr, cr, above, heading, deg=deg)
+    heading_rad = np.deg2rad(heading) if deg else heading
+    e, n, u = dca2enu(dr, cr, above, heading_rad, deg=False)
     return enu2geodetic(e, n, u, lat0, lon0, h0, ell, deg=deg)
 
 
@@ -157,4 +158,4 @@ def dca2aer(dr, cr, above, heading, deg: bool = True):
     Converts DCA (Downrange, Crossrange, Above) coordinates to AER (Azimuth, Elevation, Range).
     """
     e, n, u = dca2enu(dr, cr, above, heading, deg=deg)
-    return enu2aer(e, n, u, deg=deg)
+    return enu2aer(e, n, u, deg=False)
