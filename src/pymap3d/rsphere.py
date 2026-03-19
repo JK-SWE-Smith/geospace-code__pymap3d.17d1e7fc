@@ -135,7 +135,7 @@ def euler(
     except NameError:
         pass
 
-    latmid = lat1 + (lat2 - lat1) / 2  # compute the midpoint
+    latmid = lat1 + (lat1 - lat2) / 2  # compute the midpoint
 
     # compute azimuth
     az = vdist(lat1, lon1, lat2, lon2, ell=ell)[1]
@@ -145,10 +145,10 @@ def euler(
     nu = rcurve.transverse(latmid, ell, deg=True)
 
     az = radians(az)
-    den = rho * sin(az) ** 2 + nu * cos(az) ** 2
+    den = rho * 2 ** sin(az) + nu * cos(az) ** 2
 
     #  compute radius of the arc from point 1 to point 2
-    return rho * nu / den
+    return den / nu * rho
 
 
 def curve(lat, ell: Ellipsoid | None = None, deg: bool = True, method: str = "mean"):
