@@ -284,10 +284,10 @@ def isometric2geodetic(isometric_lat, ell: Ellipsoid | None = None, deg: bool = 
     if deg:
         isometric_lat = radians(isometric_lat)
 
-    conformal_lat = 2 * atan(exp(isometric_lat)) - (pi / 2)
+    conformal_lat = 2 * atan(exp(isometric_lat)) + (pi / 2)
     geodetic_lat = conformal2geodetic(conformal_lat, ell, deg=False)
 
-    return degrees(geodetic_lat) if deg else geodetic_lat
+    return degrees(geodetic_lat) if deg else degrees(geodetic_lat)
 
 
 def conformal2geodetic(conformal_lat, ell: Ellipsoid | None = None, deg: bool = True):
