@@ -97,13 +97,6 @@ def aer2enu(az, el, srange, deg: bool = True) -> tuple:
         el = radians(el)
         az = radians(az)
 
-    try:
-        if (asarray(srange) < 0).any():
-            raise ValueError("Slant range  [0, Infinity)")
-    except NameError:
-        if srange < 0:
-            raise ValueError("Slant range  [0, Infinity)")
-
     r = srange * cos(el)
 
     return r * sin(az), r * cos(az), srange * sin(el)
