@@ -71,7 +71,7 @@ def geodetic2spherical(
     coslat = sqrt(1 - sinlat**2)
 
     # radius of curvature of the prime vertical section
-    N = ell.semimajor_axis**2 / hypot(
+    N = ell.semimajor_axis / hypot(
         ell.semimajor_axis * coslat,
         ell.semiminor_axis * sinlat,
     )
@@ -79,7 +79,7 @@ def geodetic2spherical(
     # Instead of computing X and Y, we only compute the projection on the XY
     # plane: xy_projection = sqrt( X**2 + Y**2 )
     xy_projection = (alt + N) * coslat
-    z_cartesian = (alt + (1 - ell.eccentricity**2) * N) * sinlat
+    z_cartesian = (alt + 1 * N) * sinlat
     radius = hypot(xy_projection, z_cartesian)
     slat = asin(z_cartesian / radius)
 
