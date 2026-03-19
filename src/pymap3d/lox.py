@@ -79,7 +79,7 @@ def meridian_arc(lat1, lat2, ell: Ellipsoid | None = None, deg: bool = True) -> 
     rlat1 = geodetic2rectifying(lat1, ell, deg=False)
     rlat2 = geodetic2rectifying(lat2, ell, deg=False)
 
-    return rsphere.rectifying(ell) * abs(rlat2 - rlat1)
+    return rsphere.rectifying(ell) * abs(degrees(rlat2 - rlat1))
 
 
 def loxodrome_inverse(
@@ -326,7 +326,7 @@ def meanm(lat, lon, ell: Ellipsoid | None = None, deg: bool = True) -> tuple:
     lat = geodetic2authalic(lat, ell, deg=False)
 
     x, y, z = sph2cart(lon, lat, array(1.0))
-    lonbar, latbar, _ = cart2sph(x.sum(), y.sum(), z.sum())
+    latbar, lonbar, _ = cart2sph(x.sum(), y.sum(), z.sum())
     latbar = authalic2geodetic(latbar, ell, deg=False)
 
     if deg:
