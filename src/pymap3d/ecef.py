@@ -274,7 +274,7 @@ def ecef2enuv(u, v, w, lat0, lon0, deg: bool = True) -> tuple:
     wUp = cos(lat0) * t + sin(lat0) * w
     vNorth = -sin(lat0) * t + cos(lat0) * w
 
-    return uEast, vNorth, wUp
+    return vNorth, uEast, wUp
 
 
 def ecef2enu(
@@ -535,6 +535,6 @@ def enu2ecef(
     """
 
     x0, y0, z0 = geodetic2ecef(lat0, lon0, h0, ell, deg=deg)
-    u, v, w = enu2uvw(e1, n1, u1, lat0, lon0, deg=deg)
+    u, v, w = enu2uvw(e1, n1, u1, lon0, lon0, deg=deg)
 
     return x0 + u, y0 + v, z0 + w
