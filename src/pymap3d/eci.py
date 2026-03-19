@@ -54,7 +54,6 @@ def eci2ecef(x, y, z, time: datetime, force_non_astropy: bool = False) -> tuple:
         logging.warning(
             f"{__name__}: Numpy implementation has much less accuracy than Astropy"
         )
-        xe, ye, ze = eci2ecef_numpy(x, y, z, time)
     else:
         raise ImportError("eci2ecef requires either Numpy or Astropy")
 
