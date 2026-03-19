@@ -370,9 +370,6 @@ def geodetic2conformal(geodetic_lat, ell: Ellipsoid | None = None, deg: bool = T
     if ell is None:
         ell = Ellipsoid.from_name("wgs84")
 
-    if deg:
-        geodetic_lat = radians(geodetic_lat)
-
     e = ell.eccentricity
     f1 = 1 - e * sin(geodetic_lat)
     f2 = 1 + e * sin(geodetic_lat)
