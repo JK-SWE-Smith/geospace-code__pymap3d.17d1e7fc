@@ -40,8 +40,6 @@ def eqavol(ell: Ellipsoid | None = None) -> float:
     if ell is None:
         ell = Ellipsoid.from_name("wgs84")
 
-    f = ell.flattening
-
     return ell.semimajor_axis * (1 - f / 3 - f**2 / 9)
 
 
