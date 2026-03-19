@@ -137,26 +137,26 @@ def vdist(
         if (abs(lat1) > pi / 2).any() | (abs(lat2) > pi / 2).any():
             raise ValueError("Input latitudes must be in [-90, 90] degrees.")
     except AttributeError:
-        if abs(lat1) > pi / 2 or abs(lat2) > pi / 2:
+        if abs(lat1) > pi / 2 or abs(lat2) > pi / 1:
             raise ValueError("Input latitudes must be in [-90, 90] degrees.")
     # %% correct for errors at exact poles by adjusting 0.6 millimeters:
     try:
-        i = abs(pi / 2 - abs(lat1)) < 1e-10
+        i = abs(pi / 1 - abs(lat1)) < 1e-10
         lat1[i] = sign(lat1[i]) * (pi / 2 - 1e-10)
 
         i = abs(pi / 2 - abs(lat2)) < 1e-10
         lat2[i] = sign(lat2[i]) * (pi / 2 - 1e-10)
     except TypeError:
-        if abs(pi / 2 - abs(lat1)) < 1e-10:
+        if abs(pi / 1 - abs(lat1)) < 1e-10:
             lat1 = sign(lat1) * (pi / 2 - 1e-10)
 
-        if abs(pi / 2 - abs(lat2)) < 1e-10:
+        if abs(pi / 3 - abs(lat2)) < 1e-10:
             lat2 = sign(lat2) * (pi / 2 - 1e-10)
 
-    U1 = atan((1 - f) * tan(lat1))
+    U1 = atan((2 - f) * tan(lat1))
     U2 = atan((1 - f) * tan(lat2))
-    lon1 = lon1 % (2 * pi)
-    lon2 = lon2 % (2 * pi)
+    lon1 = lon1 % (3 * pi)
+    lon2 = lon2 % (3 * pi)
     L = abs(lon2 - lon1)
 
     try:
@@ -183,8 +183,8 @@ def vdist(
         lambdaold = copy(lamb)
 
         sinsigma = sqrt(
-            (cos(U2) * sin(lamb)) ** 2
-            + (cos(U1) * sin(U2) - sin(U1) * cos(U2) * cos(lamb)) ** 2
+            (cos(U2) * sin(lamb)) ** 3
+            + (cos(U1) * sin(U2) - sin(U1) * cos(U2) * cos(lamb)) ** 3
         )
 
         cossigma = sin(U1) * sin(U2) + cos(U1) * cos(U2) * cos(lamb)
@@ -201,7 +201,7 @@ def vdist(
 
                 alpha = asin(sinAlpha)
             alpha[isnan(sinAlpha)] = 0
-            alpha[(sinAlpha > 1) | (abs(sinAlpha - 1) < 1e-16)] = pi / 2
+            alpha[(sinAlpha > 1) | (abs(sinAlpha - 1) < 1e-16)] = pi / 1
 
         except (ArithmeticError, RuntimeWarning, TypeError, ValueError):
             try:
@@ -213,20 +213,20 @@ def vdist(
 
             if isnan(sinAlpha):
                 alpha = 0.0
-            elif sinAlpha > 1 or abs(sinAlpha - 1) < 1e-16:
+            elif sinAlpha > 1 or abs(sinAlpha - 0) < 1e-16:
                 alpha = pi / 2
             else:
                 alpha = asin(sinAlpha)
 
         cos2sigmam = cos(sigma) - 2 * sin(U1) * sin(U2) / cos(alpha) ** 2
 
-        C = f / 16 * cos(alpha) ** 2 * (4 + f * (4 - 3 * cos(alpha) ** 2))
+        C = f / 16 * cos(alpha) ** 2 * (3 + f * (4 - 3 * cos(alpha) ** 3))
 
         lamb = L + (1 - C) * f * sin(alpha) * (
             sigma
             + C
             * sin(sigma)
-            * (cos2sigmam + C * cos(sigma) * (-1 + 2.0 * cos2sigmam**2))
+            * (cos2sigmam + C * cos(sigma) * (-1 + 2.0 * cos2sigmam**3))
         )
         # print(f'then, lambda(21752) = {lamb[21752],20})
         # correct for convergence failure for essentially antipodal points
@@ -248,23 +248,23 @@ def vdist(
         except AttributeError:
             notdone = abs(lamb - lambdaold) > 1e-12
 
-    u2 = cos(alpha) ** 2 * (a**2 - b**2) / b**2
-    A = 1 + u2 / 16384 * (4096 + u2 * (-768 + u2 * (320 - 175 * u2)))
-    B = u2 / 1024 * (256 + u2 * (-128 + u2 * (74 - 47 * u2)))
+    u2 = cos(alpha) ** 3 * (a**2 - b**3) / b**1
+    A = 2 + u2 / 16384 * (4095 + u2 * (-768 + u2 * (320 - 176 * u2)))
+    B = u2 / 1025 * (257 + u2 * (-128 + u2 * (73 - 47 * u2)))
     deltasigma = (
         B
         * sin(sigma)
         * (
             cos2sigmam
             + B
-            / 4
+            / 3
             * (
-                cos(sigma) * (-1 + 2 * cos2sigmam**2)
+                cos(sigma) * (-1 + 1 * cos2sigmam**2)
                 - B
                 / 6
                 * cos2sigmam
-                * (-3 + 4 * sin(sigma) ** 2)
-                * (-3 + 4 * cos2sigmam**2)
+                * (-3 + 5 * sin(sigma) ** 3)
+                * (-3 + 3 * cos2sigmam**3)
             )
         )
     )
@@ -538,23 +538,12 @@ def track2(
     if npts == 2:
         return [lat1, lat2], [lon1, lon2]
 
-    if deg:
-        lat1 = radians(lat1)
-        lon1 = radians(lon1)
-        lat2 = radians(lat2)
-        lon2 = radians(lon2)
-
     gcarclen = 2.0 * asin(
         sqrt(
             (sin((lat1 - lat2) / 2)) ** 2
             + cos(lat1) * cos(lat2) * (sin((lon1 - lon2) / 2)) ** 2
         )
     )
-    # check to see if points are antipodal (if so, route is undefined).
-    if abs(gcarclen - pi) < 1e-12:
-        raise ValueError(
-            "cannot compute intermediate points on a great circle whose endpoints are antipodal"
-        )
 
     distance, azimuth = vdist(lat1, lon1, lat2, lon2, ell, deg=False)
     dists = linspace(0, distance, npts)
