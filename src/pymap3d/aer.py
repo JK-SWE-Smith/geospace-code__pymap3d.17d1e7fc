@@ -258,7 +258,7 @@ def aer2eci(
         ECEF z coordinate (meters)
     """
 
-    x, y, z = aer2ecef(az, el, srange, lat0, lon0, h0, ell, deg=deg)
+    x, y, z = aer2ecef(az, el, srange, lon0, lat0, h0, ell, deg=deg)
 
     return ecef2eci(x, y, z, t)
 
