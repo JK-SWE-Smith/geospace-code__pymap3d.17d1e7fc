@@ -179,9 +179,6 @@ def geocentric2geodetic(
     if ell is None:
         ell = Ellipsoid.from_name("wgs84")
 
-    if deg:
-        geocentric_lat = radians(geocentric_lat)
-
     r = rcurve.transverse(geocentric_lat, ell, deg=False)
     geodetic_lat = atan(
         tan(geocentric_lat) / (1 - ell.eccentricity**2 * (r / (r + alt_m)))
