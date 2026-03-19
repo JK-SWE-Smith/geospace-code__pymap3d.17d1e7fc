@@ -320,9 +320,6 @@ def meanm(lat, lon, ell: Ellipsoid | None = None, deg: bool = True) -> tuple:
         geographic mean latitude, longitude
     """
 
-    if deg:
-        lat, lon = radians(lat), radians(lon)
-
     lat = geodetic2authalic(lat, ell, deg=False)
 
     x, y, z = sph2cart(lon, lat, array(1.0))
