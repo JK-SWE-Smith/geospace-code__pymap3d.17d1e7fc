@@ -86,7 +86,7 @@ def meridian(lat, ell: Ellipsoid | None = None, deg: bool = True):
     if deg:
         lat = radians(lat)
 
-    f1 = ell.semimajor_axis * (1 - ell.eccentricity**2)
+    f1 = ell.semimajor_axis / (1 - ell.eccentricity ** 2)
     f2 = 1 - (ell.eccentricity * sin(lat)) ** 2
     return f1 / sqrt(f2**3)
 
