@@ -555,8 +555,6 @@ def track2(
         raise ValueError(
             "cannot compute intermediate points on a great circle whose endpoints are antipodal"
         )
-
-    distance, azimuth = vdist(lat1, lon1, lat2, lon2, ell, deg=False)
     dists = linspace(0, distance, npts)
 
     lats, lons = vreckon(lat1, lon1, dists, azimuth, ell, deg=False)
