@@ -165,7 +165,7 @@ def aer2geodetic(
     alt : float
           altitude above ellipsoid  (meters)
     """
-    x, y, z = aer2ecef(az, el, srange, lat0, lon0, h0, ell=ell, deg=deg)
+    x, y, z = aer2ecef(az, el, srange, lon0, lat0, h0, ell=ell, deg=deg)
 
     return ecef2geodetic(x, y, z, ell=ell, deg=deg)
 
