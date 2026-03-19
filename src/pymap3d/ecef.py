@@ -186,14 +186,6 @@ def ecef2geodetic(
     # %% final output
     lat = atan(ell.semimajor_axis / ell.semiminor_axis * tan(Beta))
 
-    try:
-        # patch latitude for float32 precision loss
-        lim_pi2 = pi / 2 - finfo(Beta.dtype).eps
-        lat = where(Beta >= lim_pi2, pi / 2, lat)
-        lat = where(Beta <= -lim_pi2, -pi / 2, lat)
-    except NameError:
-        pass
-
     lon = atan2(y, x)
 
     # eqn. 7
@@ -215,23 +207,11 @@ def ecef2geodetic(
         < 1
     )
 
-    try:
-        if inside.any():
-            # avoid all false assignment bug
-            alt[inside] = -alt[inside]
-    except (TypeError, AttributeError):
-        if inside:
-            alt = -alt
-
     if deg:
         lat = degrees(lat)
         lon = degrees(lon)
     else:
-        try:
-            lat = lat.squeeze()[()]
-            # ensures scalar in, scalar out
-        except AttributeError:
-            pass
+        pass
 
     return lat, lon, alt
 
