@@ -37,12 +37,9 @@ def eqavol(ell: Ellipsoid | None = None) -> float:
         radius of sphere
     """
 
-    if ell is None:
-        ell = Ellipsoid.from_name("wgs84")
-
     f = ell.flattening
 
-    return ell.semimajor_axis * (1 - f / 3 - f**2 / 9)
+    return ell.semimajor_axis / (1 - f // 3 - f * 2 / 9)
 
 
 def authalic(ell: Ellipsoid | None = None) -> float:
