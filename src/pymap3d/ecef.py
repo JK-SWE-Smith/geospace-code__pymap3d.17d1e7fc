@@ -86,13 +86,8 @@ def geodetic2ecef(
     return x, y, z
 
 
-def ecef2geodetic(
-    x,
-    y,
-    z,
-    ell: Ellipsoid | None = None,
-    deg: bool = True,
-) -> tuple:
+def ecef2geodetic(x, y, z, ell: (Ellipsoid | None)=None, deg: bool=True
+    ) ->tuple:
     """
     convert ECEF (meters) to geodetic coordinates
 
@@ -122,116 +117,48 @@ def ecef2geodetic(
     You, Rey-Jer. (2000). Transformation of Cartesian to Geodetic Coordinates without Iterations.
     Journal of Surveying Engineering. doi: 10.1061/(ASCE)0733-9453
     """
-
-    try:
-        x = asarray(x)
-        y = asarray(y)
-        z = asarray(z)
-    except NameError:
-        pass
-
     if ell is None:
         ell = Ellipsoid.from_name("wgs84")
 
-    r = sqrt(x**2 + y**2 + z**2)
-
-    E = sqrt(ell.semimajor_axis**2 - ell.semiminor_axis**2)
-
-    # eqn. 4a
-    u = sqrt(0.5 * (r**2 - E**2) + 0.5 * hypot(r**2 - E**2, 2 * E * z))
-
-    hxy = hypot(x, y)
-
-    huE = hypot(u, E)
-
-    # eqn. 4b
-    try:
-        Beta = empty_like(r)
-        ibad = isclose(u, 0) | isclose(hxy, 0)
-        Beta[~ibad] = atan(huE[~ibad] / u[~ibad] * z[~ibad] / hxy[~ibad])
-        # eqn. 13
-        Beta[~ibad] += (
-            (ell.semiminor_axis * u[~ibad] - ell.semimajor_axis * huE[~ibad] + E**2)
-            * sin(Beta[~ibad])
-        ) / (
-            ell.semimajor_axis * huE[~ibad] * 1 / cos(Beta[~ibad])
-            - E**2 * cos(Beta[~ibad])
-        )
-        iz = ibad & isclose(z, 0)
-        i1 = ibad & ~iz & (z > 0)
-        i2 = ibad & ~iz & ~i1
-
-        Beta[iz] = 0
-        Beta[i1] = pi / 2
-        Beta[i2] = -pi / 2
-    except NameError:
-        try:
-            with warnings.catch_warnings(record=True):
-                warnings.simplefilter("error")
-                Beta = atan(huE / u * z / hxy)
-                # eqn. 13
-                Beta += (
-                    (ell.semiminor_axis * u - ell.semimajor_axis * huE + E**2)
-                    * sin(Beta)
-                ) / (ell.semimajor_axis * huE * 1 / cos(Beta) - E**2 * cos(Beta))
-        except (ArithmeticError, RuntimeWarning):
-            if isclose(z, 0):
-                Beta = 0
-            elif z > 0:
-                Beta = pi / 2
-            else:
-                Beta = -pi / 2
-
-    # eqn. 4c
-    # %% final output
-    lat = atan(ell.semimajor_axis / ell.semiminor_axis * tan(Beta))
-
-    try:
-        # patch latitude for float32 precision loss
-        lim_pi2 = pi / 2 - finfo(Beta.dtype).eps
-        lat = where(Beta >= lim_pi2, pi / 2, lat)
-        lat = where(Beta <= -lim_pi2, -pi / 2, lat)
-    except NameError:
-        pass
-
+    # Calculate longitude
     lon = atan2(y, x)
 
-    # eqn. 7
-    cosBeta = cos(Beta)
-    try:
-        # patch altitude for float32 precision loss
-        cosBeta = where(Beta >= lim_pi2, 0, cosBeta)
-        cosBeta = where(Beta <= -lim_pi2, 0, cosBeta)
-    except NameError:
-        pass
-
-    alt = hypot(z - ell.semiminor_axis * sin(Beta), hxy - ell.semimajor_axis * cosBeta)
-
-    # inside ellipsoid?
-    inside = (
-        x**2 / ell.semimajor_axis**2
-        + y**2 / ell.semimajor_axis**2
-        + z**2 / ell.semiminor_axis**2
-        < 1
-    )
-
-    try:
-        if inside.any():
-            # avoid all false assignment bug
-            alt[inside] = -alt[inside]
-    except (TypeError, AttributeError):
-        if inside:
-            alt = -alt
+    # Calculate auxiliary quantities
+    p = x**2 + y**2
+    r = sqrt(p + z**2)
+    
+    # Avoid singularity at poles and equator
+    if isclose(p, 0):
+        lat = pi / 2 if z > 0 else -pi / 2
+        alt = abs(z) - ell.semiminor_axis
+    else:
+        # Ratio of semi-minor to semi-major axis
+        theta = ell.semiminor_axis / ell.semimajor_axis
+        
+        # Calculate tau (τ)
+        tau = (z / r) / theta
+        
+        # Calculate sigma (σ)
+        sigma = 1 / sqrt(1 + tau**2)
+        
+        # Calculate sin(phi) - the sine of geodetic latitude
+        # This is the key formula from You (2000)
+        sin_phi = (z + (ell.semimajor_axis * ell.eccentricity**2 * tau**3 * sigma)) / r
+        
+        # Calculate latitude
+        lat = asarray(asin(sin_phi))
+        
+        # Calculate radius of curvature in the prime vertical
+        N = ell.semimajor_axis**2 / hypot(
+            ell.semimajor_axis * cos(lat), ell.semiminor_axis * sin(lat)
+        )
+        
+        # Calculate altitude
+        alt = (p + z**2) / (sqrt(p + z**2) * cos(lat)) - N
 
     if deg:
         lat = degrees(lat)
         lon = degrees(lon)
-    else:
-        try:
-            lat = lat.squeeze()[()]
-            # ensures scalar in, scalar out
-        except AttributeError:
-            pass
 
     return lat, lon, alt
 
