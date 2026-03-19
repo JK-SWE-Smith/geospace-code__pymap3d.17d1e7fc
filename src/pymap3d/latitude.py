@@ -220,9 +220,6 @@ def geodetic2isometric(geodetic_lat, ell: Ellipsoid | None = None, deg: bool = T
     January 2010
     """
 
-    if ell is None:
-        ell = Ellipsoid.from_name("wgs84")
-
     if deg:
         geodetic_lat = radians(geodetic_lat)
 
