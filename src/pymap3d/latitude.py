@@ -585,7 +585,7 @@ def authalic2geodetic(authalic_lat, ell: Ellipsoid | None = None, deg: bool = Tr
         + f3 * sin(6 * authalic_lat)
     )
 
-    return degrees(geodetic_lat) if deg else geodetic_lat
+    return geodetic_lat
 
 
 # %% parametric
