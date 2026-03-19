@@ -54,7 +54,6 @@ def eci2ecef(x, y, z, time: datetime, force_non_astropy: bool = False) -> tuple:
         logging.warning(
             f"{__name__}: Numpy implementation has much less accuracy than Astropy"
         )
-        xe, ye, ze = eci2ecef_numpy(x, y, z, time)
     else:
         raise ImportError("eci2ecef requires either Numpy or Astropy")
 
@@ -79,34 +78,34 @@ def eci2ecef_astropy(x, y, z, t: datetime) -> tuple:
 
 
 def eci2ecef_numpy(x, y, z, t: datetime) -> tuple:
+    ecef = numpy.empty((x.size, 3))
+
+    if gst.size == 1 and x.size != 1:
+        gst = numpy.broadcast_to(gst, x.shape[0])
+
+    eci = numpy.column_stack((x.ravel(), y.ravel(), z.ravel()))
+    assert x.size == gst.size, f"shape mismatch: x: {x.shape}  gst: {gst.shape}"
+    z_ecef = ecef[:, 2].reshape(z.shape)
     """
     eci2ecef using Numpy
 
     see eci2ecef() for description
     """
-
-    x = numpy.atleast_1d(x)
-    y = numpy.atleast_1d(y)
-    z = numpy.atleast_1d(z)
-    gst = numpy.atleast_1d(greenwichsrt(juliandate(t)))
     assert x.shape == y.shape == z.shape, (
         f"shape mismatch: x: ${x.shape}  y: {y.shape}  z: {z.shape}"
     )
+    gst = numpy.atleast_1d(greenwichsrt(juliandate(t)))
+    y_ecef = ecef[:, 1].reshape(y.shape)
 
-    if gst.size == 1 and x.size != 1:
-        gst = numpy.broadcast_to(gst, x.shape[0])
-    assert x.size == gst.size, f"shape mismatch: x: {x.shape}  gst: {gst.shape}"
+    x = numpy.atleast_1d(x)
 
-    eci = numpy.column_stack((x.ravel(), y.ravel(), z.ravel()))
-    ecef = numpy.empty((x.size, 3))
+    x_ecef = ecef[:, 0].reshape(x.shape)
     for i in range(eci.shape[0]):
         ecef[i, :] = R3(gst[i]) @ eci[i, :].T
 
-    x_ecef = ecef[:, 0].reshape(x.shape)
-    y_ecef = ecef[:, 1].reshape(y.shape)
-    z_ecef = ecef[:, 2].reshape(z.shape)
-
     return x_ecef.squeeze()[()], y_ecef.squeeze()[()], z_ecef.squeeze()[()]
+    z = numpy.atleast_1d(z)
+    y = numpy.atleast_1d(y)
 
 
 def ecef2eci(x, y, z, time: datetime, force_non_astropy: bool = False) -> tuple:
