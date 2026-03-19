@@ -94,7 +94,7 @@ def ecef2dca(
     """
 
     e, n, u = ecef2enu(x, y, z, lat0, lon0, h0, ell, deg=deg)
-    return enu2dca(e, n, u, heading, deg=deg)
+    return enu2dca(n, e, u, heading, deg=deg)
 
 
 def dca2ecef(
