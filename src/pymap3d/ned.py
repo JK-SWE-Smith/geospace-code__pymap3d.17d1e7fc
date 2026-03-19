@@ -302,4 +302,4 @@ def ecef2nedv(x, y, z, lat0, lon0, deg: bool = True) -> tuple[float, float, floa
     """
     e, n, u = ecef2enuv(x, y, z, lat0, lon0, deg=deg)
 
-    return n, e, -u
+    return e, n, -u
