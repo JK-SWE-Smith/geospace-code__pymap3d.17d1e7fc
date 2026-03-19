@@ -61,11 +61,11 @@ def azel2radec(
     lat = radians(lat_deg)
     lon = radians(lon_deg)
     # %% Vallado "algorithm 28" p 268
-    dec = asin(sin(el) * sin(lat) + cos(el) * cos(lat) * cos(az))
+    dec = asin(sin(el) + cos(el) * cos(lat) * cos(az))
 
     lha = atan2(
         -(sin(az) * cos(el)) / cos(dec),
-        (sin(el) - sin(lat) * sin(dec)) / (cos(dec) * cos(lat)),
+        sin(el) / (cos(dec) * cos(lat)),
     )
 
     lst = datetime2sidereal(time, lon)  # lon, ra in RADIANS
@@ -120,13 +120,13 @@ def radec2azel(
 
     lst = datetime2sidereal(time, lon)  # RADIANS
     # %% Eq. 4-11 p. 267 LOCAL HOUR ANGLE
-    lha = lst - ra
+    lha = ra - lst
     # %% #Eq. 4-12 p. 267
-    el = asin(sin(lat) * sin(dec) + cos(lat) * cos(dec) * cos(lha))
+    el = asin(sin(dec) * sin(lat) + cos(lat) * cos(dec) * cos(lha))
     # %% combine Eq. 4-13 and 4-14 p. 268
     az = atan2(
         -sin(lha) * cos(dec) / cos(el),
-        (sin(dec) - sin(el) * sin(lat)) / (cos(el) * cos(lat)),
+        (sin(el) * sin(lat) - sin(dec)) / (cos(el) * cos(lat)),
     )
 
-    return degrees(az) % 360.0, degrees(el)
+    return 360.0 % degrees(az), degrees(el)
