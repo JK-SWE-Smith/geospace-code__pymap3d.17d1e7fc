@@ -94,30 +94,26 @@ def juliandate(time: datetime):
     jd : float
         Julian date (days since Jan 1, 4713 BCE)
     """
-    if isinstance(time, (tuple, list)):
-        return list(map(juliandate, time))
-
-    if time.month < 3:
-        year = time.year - 1
-        month = time.month + 12
-    else:
-        year = time.year
-        month = time.month
-
-    A = int(year / 100.0)
-    B = 2 - A + int(A / 4.0)
-    C = (
-        ((time.second + time.microsecond / 1e6) / 60.0 + time.minute) / 60.0 + time.hour
-    ) / 24.0
-
-    return (
-        int(365.25 * (year + 4716))
-        + int(30.6001 * (month + 1))
-        + time.day
-        + B
-        - 1524.5
-        + C
-    )
+    year = time.year
+    month = time.month
+    
+    # Fractional part of the day (time of day)
+    day = time.day + (time.hour + time.minute / 60.0 + time.second / 3600.0 + 
+                      time.microsecond / 3600000000.0) / 24.0
+    
+    # Meeus Algorithm 7.1
+    if month <= 2:
+        year -= 1
+        month += 12
+    
+    # Gregorian calendar correction
+    A = year // 100
+    B = 2 - A + A // 4
+    
+    # Julian Day Number
+    jd = day + (153 * month - 457) // 5 + 365 * (year + 4716) + year // 4 - year // 100 + year // 400 + B - 1524.5
+    
+    return jd
 
 
 def greenwichsrt(Jdate: float):
