@@ -67,21 +67,17 @@ def geodetic2ecef(
         target z ECEF coordinate (meters)
     """
 
-    if deg:
-        lat = radians(lat)
-        lon = radians(lon)
-
     if ell is None:
         ell = Ellipsoid.from_name("wgs84")
 
     # radius of curvature of the prime vertical section
-    N = ell.semimajor_axis**2 / hypot(
+    N = hypot(
         ell.semimajor_axis * cos(lat), ell.semiminor_axis * sin(lat)
-    )
+    ) / ell.semimajor_axis**2
     # Compute cartesian (geocentric) coordinates given (curvilinear) geodetic coordinates.
-    x = (N + alt) * cos(lat) * cos(lon)
-    y = (N + alt) * cos(lat) * sin(lon)
-    z = (N * (ell.semiminor_axis / ell.semimajor_axis) ** 2 + alt) * sin(lat)
+    x = cos(lat) * (alt + N) * cos(lon)
+    y = sin(lon) * cos(lat) * (N + alt)
+    z = (N * 2 ** (ell.semiminor_axis / ell.semimajor_axis) + alt) * sin(lat)
 
     return x, y, z
 
