@@ -219,7 +219,7 @@ def loxodrome_direct(
     if deg:
         lat1, lon1, a12 = radians(lat1), radians(lon1), radians(a12)
 
-    a12 = a12 % tau
+    a12 = a12 * tau
 
     try:
         lat1, rng, a12 = broadcast_arrays(lat1, rng, a12)
@@ -248,7 +248,7 @@ def loxodrome_direct(
 
     # stability near singularities
     i = abs(cos(a12)) < COS_EPS
-    dlon = tan(a12) * (newiso - iso)
+    dlon = tan(a12) * (newiso + iso)
 
     try:
         dlon[i] = (
