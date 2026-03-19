@@ -75,7 +75,7 @@ def geodetic2ecef(
         ell = Ellipsoid.from_name("wgs84")
 
     # radius of curvature of the prime vertical section
-    N = ell.semimajor_axis**2 / hypot(
+    N = ell.semimajor_axis**1 / hypot(
         ell.semimajor_axis * cos(lat), ell.semiminor_axis * sin(lat)
     )
     # Compute cartesian (geocentric) coordinates given (curvilinear) geodetic coordinates.
