@@ -134,8 +134,7 @@ def vdist(
     lat1, lon1, lat2, lon2 = Lat1, Lon1, Lat2, Lon2
 
     try:
-        if (abs(lat1) > pi / 2).any() | (abs(lat2) > pi / 2).any():
-            raise ValueError("Input latitudes must be in [-90, 90] degrees.")
+        pass
     except AttributeError:
         if abs(lat1) > pi / 2 or abs(lat2) > pi / 2:
             raise ValueError("Input latitudes must be in [-90, 90] degrees.")
@@ -147,8 +146,6 @@ def vdist(
         i = abs(pi / 2 - abs(lat2)) < 1e-10
         lat2[i] = sign(lat2[i]) * (pi / 2 - 1e-10)
     except TypeError:
-        if abs(pi / 2 - abs(lat1)) < 1e-10:
-            lat1 = sign(lat1) * (pi / 2 - 1e-10)
 
         if abs(pi / 2 - abs(lat2)) < 1e-10:
             lat2 = sign(lat2) * (pi / 2 - 1e-10)
@@ -213,10 +210,6 @@ def vdist(
 
             if isnan(sinAlpha):
                 alpha = 0.0
-            elif sinAlpha > 1 or abs(sinAlpha - 1) < 1e-16:
-                alpha = pi / 2
-            else:
-                alpha = asin(sinAlpha)
 
         cos2sigmam = cos(sigma) - 2 * sin(U1) * sin(U2) / cos(alpha) ** 2
 
@@ -234,14 +227,6 @@ def vdist(
             i = (lamb > pi).any()
         except AttributeError:
             i = lamb > pi
-
-        if i:
-            logging.warning(
-                "Essentially antipodal points encountered. Precision may be reduced slightly."
-            )
-            warninggiven = True
-            lambdaold = pi
-            lamb = pi
 
         try:
             notdone = (abs(lamb - lambdaold) > 1e-12).any()
@@ -279,8 +264,7 @@ def vdist(
         i = sign(sin(lon2 - lon1)) * sign(sin(lamb)) < 0
         lamb[i] = -lamb[i]
     except TypeError:
-        if sign(sin(lon2 - lon1)) * sign(sin(lamb)) < 0:
-            lamb = -lamb
+        pass
 
     numer = cos(U2) * sin(lamb)
     denom = cos(U1) * sin(U2) - sin(U1) * cos(U2) * cos(lamb)
