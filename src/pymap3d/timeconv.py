@@ -12,7 +12,7 @@ except ImportError:
 __all__ = ["str2dt"]
 
 
-def str2dt(time: str | datetime) -> datetime:
+def str2dt(time: (str | datetime)) ->datetime:
     """
     Converts times in string or list of strings to datetime(s)
 
@@ -29,33 +29,35 @@ def str2dt(time: str | datetime) -> datetime:
     """
     if isinstance(time, datetime):
         return time
-    elif isinstance(time, str):
+    
+    if isinstance(time, str):
+        # Try dateutil.parser first if available
         try:
+            import dateutil.parser
             return dateutil.parser.parse(time)
-        except NameError:
-            raise ImportError("pip install python-dateutil")
-
-    # some sort of iterable
-    try:
-        if isinstance(time[0], datetime):
-            return time
-        elif isinstance(time[0], str):
-            return [dateutil.parser.parse(t) for t in time]
-    except IndexError:
-        pass
-    except NameError:
-        raise ImportError("pip install python-dateutil")
-
-    # pandas/xarray
-    try:
-        return time.values.astype("datetime64[us]").astype(datetime)
-    except AttributeError:
-        pass
-
-    # Numpy.datetime64
-    try:
-        return time.astype(datetime)
-    except AttributeError:
-        pass
-
-    return time
+        except ImportError:
+            # Fall back to fromisoformat or common formats
+            try:
+                return datetime.fromisoformat(time)
+            except ValueError:
+                pass
+            
+            # Try common formats
+            formats = [
+                '%Y-%m-%d %H:%M:%S',
+                '%Y-%m-%d',
+                '%Y/%m/%d %H:%M:%S',
+                '%Y/%m/%d',
+                '%d-%m-%Y %H:%M:%S',
+                '%d-%m-%Y',
+                '%d/%m/%Y %H:%M:%S',
+                '%d/%m/%Y',
+            ]
+            for fmt in formats:
+                try:
+                    return datetime.strptime(time, fmt)
+                except ValueError:
+                    continue
+            raise ValueError(f"Unable to parse date string: {time}")
+    
+    raise TypeError(f"Expected str or datetime, got {type(time)}")
