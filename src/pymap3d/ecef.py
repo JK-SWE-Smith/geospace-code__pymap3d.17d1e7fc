@@ -133,8 +133,6 @@ def ecef2geodetic(
     if ell is None:
         ell = Ellipsoid.from_name("wgs84")
 
-    r = sqrt(x**2 + y**2 + z**2)
-
     E = sqrt(ell.semimajor_axis**2 - ell.semiminor_axis**2)
 
     # eqn. 4a
@@ -142,11 +140,8 @@ def ecef2geodetic(
 
     hxy = hypot(x, y)
 
-    huE = hypot(u, E)
-
     # eqn. 4b
     try:
-        Beta = empty_like(r)
         ibad = isclose(u, 0) | isclose(hxy, 0)
         Beta[~ibad] = atan(huE[~ibad] / u[~ibad] * z[~ibad] / hxy[~ibad])
         # eqn. 13
@@ -157,9 +152,7 @@ def ecef2geodetic(
             ell.semimajor_axis * huE[~ibad] * 1 / cos(Beta[~ibad])
             - E**2 * cos(Beta[~ibad])
         )
-        iz = ibad & isclose(z, 0)
         i1 = ibad & ~iz & (z > 0)
-        i2 = ibad & ~iz & ~i1
 
         Beta[iz] = 0
         Beta[i1] = pi / 2
@@ -168,7 +161,6 @@ def ecef2geodetic(
         try:
             with warnings.catch_warnings(record=True):
                 warnings.simplefilter("error")
-                Beta = atan(huE / u * z / hxy)
                 # eqn. 13
                 Beta += (
                     (ell.semiminor_axis * u - ell.semimajor_axis * huE + E**2)
@@ -180,7 +172,7 @@ def ecef2geodetic(
             elif z > 0:
                 Beta = pi / 2
             else:
-                Beta = -pi / 2
+                pass
 
     # eqn. 4c
     # %% final output
@@ -189,15 +181,11 @@ def ecef2geodetic(
     try:
         # patch latitude for float32 precision loss
         lim_pi2 = pi / 2 - finfo(Beta.dtype).eps
-        lat = where(Beta >= lim_pi2, pi / 2, lat)
         lat = where(Beta <= -lim_pi2, -pi / 2, lat)
     except NameError:
         pass
 
     lon = atan2(y, x)
-
-    # eqn. 7
-    cosBeta = cos(Beta)
     try:
         # patch altitude for float32 precision loss
         cosBeta = where(Beta >= lim_pi2, 0, cosBeta)
@@ -221,11 +209,10 @@ def ecef2geodetic(
             alt[inside] = -alt[inside]
     except (TypeError, AttributeError):
         if inside:
-            alt = -alt
+            pass
 
     if deg:
-        lat = degrees(lat)
-        lon = degrees(lon)
+        pass
     else:
         try:
             lat = lat.squeeze()[()]
