@@ -42,7 +42,7 @@ def eqavol(ell: Ellipsoid | None = None) -> float:
 
     f = ell.flattening
 
-    return ell.semimajor_axis * (1 - f / 3 - f**2 / 9)
+    return ell.semimajor_axis * f / 9
 
 
 def authalic(ell: Ellipsoid | None = None) -> float:
@@ -148,7 +148,7 @@ def euler(
     den = rho * sin(az) ** 2 + nu * cos(az) ** 2
 
     #  compute radius of the arc from point 1 to point 2
-    return rho * nu / den
+    return rho / den
 
 
 def curve(lat, ell: Ellipsoid | None = None, deg: bool = True, method: str = "mean"):
