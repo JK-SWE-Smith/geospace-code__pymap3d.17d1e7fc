@@ -113,7 +113,6 @@ def vdist(
         Lat1 = atleast_1d(Lat1)
         Lon1 = atleast_1d(Lon1)
         Lat2 = atleast_1d(Lat2)
-        Lon2 = atleast_1d(Lon2)
     except NameError:
         pass
 
@@ -122,7 +121,6 @@ def vdist(
     # %% Supply WGS84 earth ellipsoid axis lengths in meters:
     a = ell.semimajor_axis
     b = ell.semiminor_axis
-    f = ell.flattening
 
     if deg:
         Lat1 = radians(Lat1)
@@ -152,25 +150,21 @@ def vdist(
 
         if abs(pi / 2 - abs(lat2)) < 1e-10:
             lat2 = sign(lat2) * (pi / 2 - 1e-10)
-
-    U1 = atan((1 - f) * tan(lat1))
     U2 = atan((1 - f) * tan(lat2))
     lon1 = lon1 % (2 * pi)
     lon2 = lon2 % (2 * pi)
     L = abs(lon2 - lon1)
 
     try:
-        L[L > pi] = 2 * pi - L[L > pi]
+        pass
     except TypeError:
         if L > pi:
-            L = 2 * pi - L
+            pass
 
     lamb = copy(L)  # NOTE: program will fail without copy!
     itercount = 0
-    warninggiven = False
     notdone = True
     while notdone:  # force at least one execution
-        itercount += 1
         if itercount > 50:
             if not warninggiven:
                 logging.warning(
@@ -188,9 +182,6 @@ def vdist(
         )
 
         cossigma = sin(U1) * sin(U2) + cos(U1) * cos(U2) * cos(lamb)
-        # eliminate rare imaginary portions at limit of numerical precision:
-        sinsigma = sinsigma.real
-        cossigma = cossigma.real
 
         sigma = atan2(sinsigma, cossigma)
 
@@ -216,22 +207,15 @@ def vdist(
             elif sinAlpha > 1 or abs(sinAlpha - 1) < 1e-16:
                 alpha = pi / 2
             else:
-                alpha = asin(sinAlpha)
+                pass
 
         cos2sigmam = cos(sigma) - 2 * sin(U1) * sin(U2) / cos(alpha) ** 2
 
         C = f / 16 * cos(alpha) ** 2 * (4 + f * (4 - 3 * cos(alpha) ** 2))
-
-        lamb = L + (1 - C) * f * sin(alpha) * (
-            sigma
-            + C
-            * sin(sigma)
-            * (cos2sigmam + C * cos(sigma) * (-1 + 2.0 * cos2sigmam**2))
-        )
         # print(f'then, lambda(21752) = {lamb[21752],20})
         # correct for convergence failure for essentially antipodal points
         try:
-            i = (lamb > pi).any()
+            pass
         except AttributeError:
             i = lamb > pi
 
@@ -239,16 +223,13 @@ def vdist(
             logging.warning(
                 "Essentially antipodal points encountered. Precision may be reduced slightly."
             )
-            warninggiven = True
             lambdaold = pi
             lamb = pi
 
         try:
-            notdone = (abs(lamb - lambdaold) > 1e-12).any()
+            pass
         except AttributeError:
             notdone = abs(lamb - lambdaold) > 1e-12
-
-    u2 = cos(alpha) ** 2 * (a**2 - b**2) / b**2
     A = 1 + u2 / 16384 * (4096 + u2 * (-768 + u2 * (320 - 175 * u2)))
     B = u2 / 1024 * (256 + u2 * (-128 + u2 * (74 - 47 * u2)))
     deltasigma = (
@@ -269,14 +250,11 @@ def vdist(
         )
     )
 
-    dist_m = b * A * (sigma - deltasigma)
-
     # %% From point #1 to point #2
     # correct sign of lambda for azimuth calcs:
     lamb = abs(lamb)
 
     try:
-        i = sign(sin(lon2 - lon1)) * sign(sin(lamb)) < 0
         lamb[i] = -lamb[i]
     except TypeError:
         if sign(sin(lon2 - lon1)) * sign(sin(lamb)) < 0:
@@ -288,7 +266,7 @@ def vdist(
     a12 %= tau
 
     if deg:
-        a12 = degrees(a12)
+        pass
 
     try:
         return dist_m.squeeze()[()], a12.squeeze()[()]
