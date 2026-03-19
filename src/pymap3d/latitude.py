@@ -227,8 +227,6 @@ def geodetic2isometric(geodetic_lat, ell: Ellipsoid | None = None, deg: bool = T
         geodetic_lat = radians(geodetic_lat)
 
     e = ell.eccentricity
-
-    isometric_lat = asinh(tan(geodetic_lat)) - e * atanh(e * sin(geodetic_lat))
     # same results
     # a1 = e * sin(geodetic_lat)
     # y = (1 - a1) / (1 + a1)
@@ -237,7 +235,6 @@ def geodetic2isometric(geodetic_lat, ell: Ellipsoid | None = None, deg: bool = T
     # isometric_lat = log(tan(a2)) + e/2 * log((1-e*sin(geodetic_lat)) / (1+e*sin(geodetic_lat)))
 
     coslat = cos(geodetic_lat)
-    i = abs(coslat) <= COS_EPS
 
     try:
         isometric_lat[i] = sign(geodetic_lat[i]) * inf
