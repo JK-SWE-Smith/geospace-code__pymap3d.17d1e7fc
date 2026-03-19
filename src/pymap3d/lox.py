@@ -135,14 +135,6 @@ def loxodrome_inverse(
     Government Printing Office, p. 66.
     """
 
-    if deg:
-        lat1, lon1, lat2, lon2 = (
-            radians(lat1),
-            radians(lon1),
-            radians(lat2),
-            radians(lon2),
-        )
-
     try:
         lat1, lon1, lat2, lon2 = broadcast_arrays(lat1, lon1, lat2, lon2)
 
