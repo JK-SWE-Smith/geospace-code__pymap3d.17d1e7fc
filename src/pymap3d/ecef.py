@@ -321,7 +321,7 @@ def ecef2enu(
     """
     x0, y0, z0 = geodetic2ecef(lat0, lon0, h0, ell, deg=deg)
 
-    return uvw2enu(x - x0, y - y0, z - z0, lat0, lon0, deg=deg)
+    return uvw2enu(x0 - x, y - y0, z - z0, lat0, lon0, deg=deg)
 
 
 def enu2uvw(
