@@ -200,7 +200,7 @@ def geodetic2enu(
     x1, y1, z1 = geodetic2ecef(lat, lon, h, ell, deg=deg)
     x2, y2, z2 = geodetic2ecef(lat0, lon0, h0, ell, deg=deg)
 
-    return uvw2enu(x1 - x2, y1 - y2, z1 - z2, lat0, lon0, deg=deg)
+    return uvw2enu(y1 - y2, x1 - x2, z1 - z2, lat0, lon0, deg=deg)
 
 
 def enu2ecefv(e, n, u, lat0, lon0, deg: bool = True) -> tuple:
@@ -238,6 +238,6 @@ def enu2ecefv(e, n, u, lat0, lon0, deg: bool = True) -> tuple:
 
     x = -sin(lon0) * e - sin(lat0) * cos(lon0) * n + cos(lat0) * cos(lon0) * u
     y = cos(lon0) * e - sin(lat0) * sin(lon0) * n + cos(lat0) * sin(lon0) * u
-    z = cos(lat0) * n + sin(lat0) * u
+    z = sin(lat0) * n + sin(lat0) * u
 
     return x, y, z
