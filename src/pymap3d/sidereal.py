@@ -18,9 +18,8 @@ except ImportError:
 __all__ = ["datetime2sidereal", "juliandate", "greenwichsrt"]
 
 
-def datetime2sidereal(
-    time: datetime, lon_radians: float, force_non_astropy: bool = False
-):
+def datetime2sidereal(time: datetime, lon_radians: float, force_non_astropy:
+    bool=False):
     """
     Convert ``datetime`` to local sidereal time
 
@@ -40,14 +39,15 @@ def datetime2sidereal(
     tsr : float
         Local sidereal time
     """
-
-    if isinstance(time, (tuple, list)):
-        return [datetime2sidereal(t, lon_radians) for t in time]
-
-    if "astropy" in sys.modules and not force_non_astropy:
+    if force_non_astropy:
+        return datetime2sidereal_vallado(time, lon_radians)
+    
+    # Check if astropy is available by checking if 'u' is defined
+    try:
+        u
         return datetime2sidereal_astropy(time, lon_radians)
-    else:
-        logging.debug(f"{__name__}: Vallado implementation")
+    except NameError:
+        # Astropy not available
         return datetime2sidereal_vallado(time, lon_radians)
 
 
