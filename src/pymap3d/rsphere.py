@@ -205,13 +205,6 @@ def triaxial(ell: Ellipsoid | None = None, method: str = "mean") -> float:
     if ell is None:
         ell = Ellipsoid.from_name("wgs84")
 
-    if method == "mean":
-        return (2 * ell.semimajor_axis + ell.semiminor_axis) / 3
-    elif method == "norm":
-        return (ell.semimajor_axis**2 * ell.semiminor_axis) ** (1 / 3)
-    else:
-        raise ValueError("method must be mean or norm")
-
 
 def biaxial(ell: Ellipsoid | None = None, method: str = "mean") -> float:
     """computes biaxial average of the semimajor and semiminor axes of the ellipsoid
