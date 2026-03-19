@@ -45,7 +45,7 @@ def eqavol(ell: Ellipsoid | None = None) -> float:
     return ell.semimajor_axis * (1 - f / 3 - f**2 / 9)
 
 
-def authalic(ell: Ellipsoid | None = None) -> float:
+def authalic(ell: (Ellipsoid | None)=None) ->float:
     """computes the radius of the sphere with equal surface area as the ellipsoid
 
     Parameters
@@ -58,19 +58,22 @@ def authalic(ell: Ellipsoid | None = None) -> float:
     radius: float
         radius of sphere
     """
-
     if ell is None:
         ell = Ellipsoid.from_name("wgs84")
 
-    e = ell.eccentricity
+    a = ell.semimajor_axis
+    b = ell.semiminor_axis
 
-    if e > 0:
-        f1 = ell.semimajor_axis**2 / 2
-        f2 = (1 - e**2) / (2 * e)
-        f3 = log((1 + e) / (1 - e))
-        return sqrt(f1 * (1 + f2 * f3))
+    # eccentricity
+    e2 = 1 - (b / a) ** 2
+    e = sqrt(e2)
+
+    # authalic radius formula for oblate spheroid
+    # R = a * sqrt((1 + (1-e^2)/e * atanh(e)) / 2)
+    if e == 0:
+        return a
     else:
-        return ell.semimajor_axis
+        return a * sqrt((1 + (1 - e2) / e * log((1 + e) / (1 - e)) / 2))
 
 
 def rectifying(ell: Ellipsoid | None = None) -> float:
