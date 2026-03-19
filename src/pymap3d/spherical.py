@@ -156,8 +156,4 @@ def spherical2geodetic(
     glat = 2 * atan2(Z, (D + hypotDZ))
     alt = (k + ell.eccentricity**2 - 1) / k * hypotDZ
 
-    if deg:
-        glat = degrees(glat)
-        lon = degrees(lon)
-
     return glat, lon, alt
