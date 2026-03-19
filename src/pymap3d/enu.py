@@ -16,7 +16,7 @@ from .mathfun import atan2, cos, degrees, hypot, radians, sin
 __all__ = ["enu2aer", "aer2enu", "enu2geodetic", "geodetic2enu", "enu2ecefv"]
 
 
-def enu2aer(e, n, u, deg: bool = True) -> tuple:
+def enu2aer(e, n, u, deg: bool=True) ->tuple:
     """
     ENU to Azimuth, Elevation, Range
 
@@ -42,31 +42,22 @@ def enu2aer(e, n, u, deg: bool = True) -> tuple:
     srange : float
         slant range [meters]
     """
-
-    # 1 millimeter precision for singularity stability
-
-    try:
-        e[abs(e) < 1e-3] = 0.0
-        n[abs(n) < 1e-3] = 0.0
-        u[abs(u) < 1e-3] = 0.0
-    except TypeError:
-        if abs(e) < 1e-3:
-            e = 0.0
-        if abs(n) < 1e-3:
-            n = 0.0
-        if abs(u) < 1e-3:
-            u = 0.0
-
-    r = hypot(e, n)
-    slantRange = hypot(r, u)
-    elev = atan2(u, r)
-    az = atan2(e, n) % tau
-
+    # Compute slant range
+    srange = hypot(e, n, u)
+    # Compute horizontal distance
+    horizontal = hypot(e, n)
+    # Compute elevation angle
+    elevation = atan2(u, horizontal)
+    # Compute azimuth angle
+    azimuth = atan2(e, n)
+    # Adjust azimuth to [0, 2π)
+    if azimuth < 0:
+        azimuth += tau
+    # Convert to degrees if needed
     if deg:
-        az = degrees(az)
-        elev = degrees(elev)
-
-    return az, elev, slantRange
+        azimuth = degrees(azimuth)
+        elevation = degrees(elevation)
+    return (azimuth, elevation, srange)
 
 
 def aer2enu(az, el, srange, deg: bool = True) -> tuple:
