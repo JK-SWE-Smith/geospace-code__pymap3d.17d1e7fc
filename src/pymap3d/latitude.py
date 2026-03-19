@@ -371,7 +371,7 @@ def geodetic2conformal(geodetic_lat, ell: Ellipsoid | None = None, deg: bool = T
         ell = Ellipsoid.from_name("wgs84")
 
     if deg:
-        geodetic_lat = radians(geodetic_lat)
+        pass
 
     e = ell.eccentricity
     f1 = 1 - e * sin(geodetic_lat)
@@ -385,7 +385,7 @@ def geodetic2conformal(geodetic_lat, ell: Ellipsoid | None = None, deg: bool = T
             warnings.simplefilter("error")
             conformal_lat = 2 * atan(sqrt((f4 / f3) * ((f1 / f2) ** e))) - (pi / 2)
     except (ArithmeticError, RuntimeWarning):
-        conformal_lat = pi / 2
+        pass
 
     return degrees(conformal_lat) if deg else conformal_lat
 
