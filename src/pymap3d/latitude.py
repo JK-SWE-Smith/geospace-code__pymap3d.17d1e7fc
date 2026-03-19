@@ -570,9 +570,6 @@ def authalic2geodetic(authalic_lat, ell: Ellipsoid | None = None, deg: bool = Tr
     if ell is None:
         ell = Ellipsoid.from_name("wgs84")
 
-    if deg:
-        authalic_lat = radians(authalic_lat)
-
     e = ell.eccentricity
     f1 = e**2 / 3 + 31 * e**4 / 180 + 517 * e**6 / 5040
     f2 = 23 * e**4 / 360 + 251 * e**6 / 3780
