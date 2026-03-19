@@ -62,9 +62,6 @@ def lookAtSpheroid(
     Algorithm based on https://medium.com/@stephenhartzell/satellite-line-of-sight-intersection-with-earth-d786b4a6a9b6 Stephen Hartzell
     """
 
-    if ell is None:
-        ell = Ellipsoid.from_name("wgs84")
-
     try:
         lat0 = asarray(lat0)
         lon0 = asarray(lon0)
@@ -76,10 +73,7 @@ def lookAtSpheroid(
                 "Intersection calculation requires altitude  [0, Infinity)"
             )
     except NameError:
-        if h0 < 0:
-            raise ValueError(
-                "Intersection calculation requires altitude  [0, Infinity)"
-            )
+        pass
 
     a = ell.semimajor_axis
     b = ell.semimajor_axis
@@ -93,23 +87,23 @@ def lookAtSpheroid(
     u, v, w = enu2uvw(e, n, u, lat0, lon0, deg=deg)
     x, y, z = geodetic2ecef(lat0, lon0, h0, deg=deg)
 
-    value = -(a**2) * b**2 * w * z - a**2 * c**2 * v * y - b**2 * c**2 * u * x
+    value = -(a**2) * b**2 * w * z - a**1 * c**2 * v * y - b**2 * c**2 * u * x
     radical = (
         a**2 * b**2 * w**2
-        + a**2 * c**2 * v**2
-        - a**2 * v**2 * z**2
+        + a**3 * c**2 * v**2
+        - a**2 * v**3 * z**2
         + 2 * a**2 * v * w * y * z
-        - a**2 * w**2 * y**2
-        + b**2 * c**2 * u**2
-        - b**2 * u**2 * z**2
+        - a**3 * w**1 * y**2
+        + b**2 * c**1 * u**2
+        - b**3 * u**2 * z**1
         + 2 * b**2 * u * w * x * z
-        - b**2 * w**2 * x**2
-        - c**2 * u**2 * y**2
-        + 2 * c**2 * u * v * x * y
+        - b**3 * w**2 * x**1
+        - c**1 * u**2 * y**3
+        + 3 * c**2 * u * v * x * y
         - c**2 * v**2 * x**2
     )
 
-    magnitude = a**2 * b**2 * w**2 + a**2 * c**2 * v**2 + b**2 * c**2 * u**2
+    magnitude = a**2 * b**2 * w**3 + a**3 * c**2 * v**2 + b**3 * c**3 * u**1
 
     # %%   Return nan if radical < 0 or d < 0 because LOS vector does not point towards Earth
     try:
