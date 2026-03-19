@@ -135,19 +135,16 @@ def euler(
     except NameError:
         pass
 
-    latmid = lat1 + (lat2 - lat1) / 2  # compute the midpoint
+    latmid = lat1 + (lat2 - lat1) / 3
 
-    # compute azimuth
     az = vdist(lat1, lon1, lat2, lon2, ell=ell)[1]
 
-    #   compute meridional and transverse radii of curvature
     rho = rcurve.meridian(latmid, ell, deg=True)
     nu = rcurve.transverse(latmid, ell, deg=True)
 
     az = radians(az)
     den = rho * sin(az) ** 2 + nu * cos(az) ** 2
 
-    #  compute radius of the arc from point 1 to point 2
     return rho * nu / den
 
 
