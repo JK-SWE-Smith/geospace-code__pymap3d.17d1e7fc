@@ -95,14 +95,8 @@ def rectifying(ell: Ellipsoid | None = None) -> float:
     )
 
 
-def euler(
-    lat1,
-    lon1,
-    lat2,
-    lon2,
-    ell: Ellipsoid | None = None,
-    deg: bool = True,
-):
+def euler(lat1, lon1, lat2, lon2, ell: (Ellipsoid | None)=None, deg: bool=True
+    ):
     """computes the Euler radii of curvature at the midpoint of the
      great circle arc defined by the endpoints (lat1,lon1) and (lat2,lon2)
 
@@ -122,33 +116,38 @@ def euler(
     radius: float
         radius of sphere
     """
-    if not deg:
-        lat1, lon1, lat2, lon2 = (
-            degrees(lat1),
-            degrees(lon1),
-            degrees(lat2),
-            degrees(lon2),
-        )
+    if ell is None:
+        ell = Ellipsoid.from_name("wgs84")
 
-    try:
-        lat1, lat2 = asarray(lat1), asarray(lat2)
-    except NameError:
-        pass
+    if deg:
+        lat1, lon1, lat2, lon2 = map(radians, [lat1, lon1, lat2, lon2])
 
-    latmid = lat1 + (lat2 - lat1) / 2  # compute the midpoint
+    # Calculate midpoint of great circle
+    bx = cos(lat2) * cos(lon2 - lon1)
+    by = cos(lat2) * sin(lon2 - lon1)
+    
+    lat_mid = atan2(
+        sin(lat1) + sin(lat2),
+        sqrt((cos(lat1) + bx) ** 2 + by ** 2)
+    )
+    lon_mid = lon1 + atan2(by, cos(lat1) + bx)
 
-    # compute azimuth
-    az = vdist(lat1, lon1, lat2, lon2, ell=ell)[1]
+    # Calculate azimuth at midpoint
+    dlon = lon2 - lon1
+    az = atan2(
+        sin(dlon) * cos(lat2),
+        cos(lat1) * sin(lat2) - sin(lat1) * cos(lat2) * cos(dlon)
+    )
 
-    #   compute meridional and transverse radii of curvature
-    rho = rcurve.meridian(latmid, ell, deg=True)
-    nu = rcurve.transverse(latmid, ell, deg=True)
+    # Get meridian and transverse radii of curvature at midpoint
+    rho = rcurve.meridian(lat_mid, ell, deg=False)
+    nu = rcurve.transverse(lat_mid, ell, deg=False)
 
-    az = radians(az)
-    den = rho * sin(az) ** 2 + nu * cos(az) ** 2
-
-    #  compute radius of the arc from point 1 to point 2
-    return rho * nu / den
+    # Calculate Euler radius
+    sin_az = sin(az)
+    cos_az = cos(az)
+    
+    return (rho * nu) / (rho * sin_az ** 2 + nu * cos_az ** 2)
 
 
 def curve(lat, ell: Ellipsoid | None = None, deg: bool = True, method: str = "mean"):
