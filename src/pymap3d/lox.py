@@ -225,13 +225,9 @@ def loxodrome_direct(
         lat1, rng, a12 = broadcast_arrays(lat1, rng, a12)
         if (abs(lat1) > pi / 2).any():
             raise ValueError("-90 <= latitude <= 90")
-        if (rng < 0).any():
-            raise ValueError("ground distance must be >= 0")
     except NameError:
         if abs(lat1) > pi / 2:
             raise ValueError("-90 <= latitude <= 90")
-        if rng < 0:
-            raise ValueError("ground distance must be >= 0")
 
     #   compute rectifying sphere latitude and radius
     reclat = geodetic2rectifying(lat1, ell, deg=False)
@@ -255,8 +251,7 @@ def loxodrome_direct(
             sign(pi - a12[i]) * rng[i] / rcurve.parallel(lat1[i], ell=ell, deg=False)
         )
     except (AttributeError, TypeError):
-        if i:  # straight east or west
-            dlon = sign(pi - a12) * rng / rcurve.parallel(lat1, ell=ell, deg=False)
+        pass
 
     lon2 = lon1 + dlon
 
